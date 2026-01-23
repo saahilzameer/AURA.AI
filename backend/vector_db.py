@@ -77,8 +77,8 @@ class MindEaseVectorDB:
             metadata={"hnsw:space": "cosine"}  # Cosine similarity metric
         )
         
-        print(f"✓ ChromaDB initialized at: {persist_directory}")
-        print(f"✓ Collection 'MindEase_Emotions' ready (metric: cosine)")
+        print(f"[OK] ChromaDB initialized at: {persist_directory}")
+        print(f"[OK] Collection 'MindEase_Emotions' ready (metric: cosine)")
     
     def generate_embedding(self, text: str) -> List[float]:
         """
@@ -98,7 +98,7 @@ class MindEaseVectorDB:
             )
             return result['embedding']
         except Exception as e:
-            print(f"✗ Embedding generation failed: {e}")
+            print(f"[ERROR] Embedding generation failed: {e}")
             raise
     
     def add_emotional_entry(
@@ -528,7 +528,7 @@ def run_demonstration(db: MindEaseVectorDB) -> None:
             print(f"Preview: \"{flag['text_preview']}\"")
             print()
     else:
-        print("\n✓ No crisis-level flags detected")
+        print("\n[OK] No crisis-level flags detected")
     
     # Database stats
     print("\n[DATABASE STATISTICS]")

@@ -269,39 +269,55 @@ const FaceScanLive = ({ onClose, isIntegrated = false, onFaceUpdate }) => {
                     )}
                 </div>
 
-                {/* 2. Sidebar Analytics */}
-                <div className="scan-sidebar">
-                    <div className="sidebar-section">
-                        <h3>Live Inference Engine</h3>
-                        <p style={{ fontSize: '0.8rem', color: '#666', marginBottom: '1.5rem' }}>
-                            Analyzing 68 facial landmarks to classify complex emotional states in real-time.
-                        </p>
+                {/* 2. Sidebar Analytics - Hidden in integrated mode to prevent squashing */}
+                {!isIntegrated && (
+                    <div className="scan-sidebar">
+                        <div className="sidebar-section">
+                            <div className="section-header">
+                                <div className="pulse-dot"></div>
+                                <h3>Live Inference Engine</h3>
+                            </div>
+                            <p className="section-desc">
+                                Analyzing 68 facial landmarks to classify complex emotional states in real-time.
+                            </p>
 
-                        <div className="emotion-list">
-                            {rawEmotions.map((e) => (
-                                <div className="e-item" key={e.label}>
-                                    <span className="e-name">{e.label}</span>
-                                    <div className="e-bar">
-                                        <div
-                                            className={`e-fill fill-${e.label}`}
-                                            style={{ width: `${(e.score * 100).toFixed(0)}%` }}
-                                        ></div>
+                            <div className="emotion-grid">
+                                {rawEmotions.map((e) => (
+                                    <div className="e-card" key={e.label}>
+                                        <div className="e-card-header">
+                                            <span className="e-name">{e.label}</span>
+                                            <span className="e-percent">{(e.score * 100).toFixed(0)}%</span>
+                                        </div>
+                                        <div className="e-bar-container">
+                                            <div
+                                                className={`e-fill fill-${e.label}`}
+                                                style={{ width: `${(e.score * 100).toFixed(0)}%` }}
+                                            >
+                                                <div className="e-glow"></div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="e-percent">{(e.score * 100).toFixed(0)}%</div>
-                                </div>
-                            ))}
-                            {rawEmotions.length === 0 && (
-                                <div style={{ textAlign: 'center', color: '#444', padding: '2rem' }}>
-                                    Waiting for face data...
-                                </div>
-                            )}
+                                ))}
+
+                                {rawEmotions.length === 0 && (
+                                    <div className="waiting-container">
+                                        <div className="radar-sweep"></div>
+                                        <span className="waiting-text">Waiting for face data...</span>
+                                        <span className="waiting-sub">Position yourself within the camera frame</span>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="privacy-card">
+                            <div className="shield-icon">🔒</div>
+                            <div className="privacy-content">
+                                <h4>Local Privacy Shield Active</h4>
+                                <p>All biometric processing occurs on-device. No data leaves your secure session.</p>
+                            </div>
                         </div>
                     </div>
-
-                    <div className="privacy-notice">
-                        🔒 Processed locally. No data leaves your browser.
-                    </div>
-                </div>
+                )}
 
             </div>
         </div>

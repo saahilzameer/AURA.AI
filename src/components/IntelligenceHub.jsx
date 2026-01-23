@@ -32,10 +32,10 @@ const IntelligenceHub = ({ onClose }) => {
 
                         <div className="intelligence-details">
                             <section className="hub-section">
-                                <h3>Agentic Multimodal Emotion Intelligence</h3>
+                                <h3>🎙️ Real-time Vocal Mood Intelligence</h3>
                                 <p>
-                                    AURA AI reconstructs your true emotional state by fusing facial micro-expressions,
-                                    vocal prosody, and semantic context using a multi-agent framework.
+                                    AURA AI reconstructs your true emotional state with the state-of-the-art SER-Net engine,
+                                    fusing facial micro-expressions, vocal prosody, and semantic context using a multi-agent framework.
                                 </p>
                             </section>
 

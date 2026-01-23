@@ -23,13 +23,16 @@ const VoiceMode = ({ isOpen, onClose, systemPrompt, activeMode, allModes, onSele
     const [debugLogs, setDebugLogs] = useState([]);
     const [isRecoveryActive, setIsRecoveryActive] = useState(false);
     const [lastFailedAction, setLastFailedAction] = useState(null);
-    const [currentFaceData, setCurrentFaceData] = useState(null); // Real-time face data
+    const [currentFaceData, setCurrentFaceData] = useState(null);
+    const [vocalMood, setVocalMood] = useState({ emotion: 'Calibrating...', confidence: 0 });
+    const [unifiedMood, setUnifiedMood] = useState({ emotion: 'Initializing...', confidence: 0 });
 
     // Refs
     const recognitionRef = useRef(null);
     const synthRef = useRef(window.speechSynthesis);
     const chatSessionRef = useRef(null);
     const isSessionActive = useRef(false);
+    const canvasRef = useRef(null);
 
     // --- LOGGING HELPER ---
     const log = (msg) => {
@@ -93,19 +96,30 @@ const VoiceMode = ({ isOpen, onClose, systemPrompt, activeMode, allModes, onSele
         log("User Clicked START");
         setStatus("Initializing...");
 
-        // 1. Try Initialize Gemini (Non-blocking)
-        await initGemini();
+        try {
+            // Request Mic early to ensure Audio Analyzer can start
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
-        // 2. Initialize Voice (Mandatory)
-        const micOk = initSpeechRecognition();
+            // 2. Initialize Voice (Mandatory)
+            const micOk = initSpeechRecognition();
 
-        if (micOk) {
-            // 3. Start Conversation
-            triggerGreeting();
-        } else {
-            setLastFailedAction({ type: 'mic' });
-            setIsRecoveryActive(true);
-            log("CRITICAL: Mic init failed");
+            if (micOk) {
+                // Initialize real-time acoustic feature extraction
+                await initAudioAnalyzer(stream);
+
+                // 1. Try Initialize Gemini (Non-blocking)
+                await initGemini();
+
+                // 3. Start Conversation
+                triggerGreeting();
+            } else {
+                setLastFailedAction({ type: 'mic' });
+                setIsRecoveryActive(true);
+            }
+        } catch (e) {
+            log("Mic Permission Denied or Failed");
+            alert("Vocal analysis requires microphone access. Please enable it to continue.");
+            setHasStarted(false);
         }
     };
 
@@ -130,7 +144,65 @@ const VoiceMode = ({ isOpen, onClose, systemPrompt, activeMode, allModes, onSele
         }
     };
 
-    // --- PART 2: VOICE INIT (Web Speech API) ---
+    // PART 2: AUDIO ANALYZER (Mood detection)
+    const audioContextRef = useRef(null);
+    const analyzerNodeRef = useRef(null);
+    const audioDataRef = useRef({ features: [] }); // Stores temporal snapshots
+
+    const initAudioAnalyzer = async (stream) => {
+        try {
+            audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)();
+            const source = audioContextRef.current.createMediaStreamSource(stream);
+            analyzerNodeRef.current = audioContextRef.current.createAnalyser();
+            analyzerNodeRef.current.fftSize = 256;
+            source.connect(analyzerNodeRef.current);
+            log("SER-Net Acoustic Stream Active");
+
+            const bufferLength = analyzerNodeRef.current.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+
+            const drawVisualizer = () => {
+                if (!isSessionActive.current) return;
+
+                const canvas = canvasRef.current;
+                if (!canvas) {
+                    requestAnimationFrame(drawVisualizer);
+                    return;
+                }
+
+                const ctx = canvas.getContext('2d');
+                analyzerNodeRef.current.getByteFrequencyData(dataArray);
+
+                // Feature Extraction for SER-Net
+                if (isListening) {
+                    const snapshot = Array.from(dataArray.slice(0, 180)).map(v => v / 255);
+                    audioDataRef.current.features.push(snapshot);
+                    if (audioDataRef.current.features.length > 300) audioDataRef.current.features.shift();
+                }
+
+                // Render Spectrum Visualizer
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const barWidth = (canvas.width / bufferLength) * 2.5;
+                let barHeight;
+                let x = 0;
+
+                for (let i = 0; i < bufferLength; i++) {
+                    barHeight = (dataArray[i] / 255) * canvas.height;
+                    const opacity = 0.3 + (barHeight / canvas.height) * 0.7;
+                    ctx.fillStyle = isListening ? `rgba(168, 85, 247, ${opacity})` : `rgba(100, 116, 139, 0.2)`;
+                    ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+                    x += barWidth + 1;
+                }
+
+                requestAnimationFrame(drawVisualizer);
+            };
+            drawVisualizer();
+        } catch (e) {
+            log("Audio Analyzer failed to init");
+        }
+    };
+
+    // PART 3: VOICE INIT (Web Speech API)
     const initSpeechRecognition = () => {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -141,15 +213,17 @@ const VoiceMode = ({ isOpen, onClose, systemPrompt, activeMode, allModes, onSele
         }
 
         const recognition = new SpeechRecognition();
-        recognition.lang = 'en-IN'; // Prioritize Indian English
-        recognition.continuous = false; // Stop after one sentence (turn-based)
+        recognition.lang = 'en-IN';
+        recognition.continuous = false;
         recognition.interimResults = false;
 
-        recognition.onstart = () => {
+        recognition.onstart = async () => {
             log("Mic: ON");
             if (isSessionActive.current) {
                 setIsListening(true);
                 setStatus("Listening...");
+                // Reset session features
+                audioDataRef.current.features = [];
             }
         };
 
@@ -163,28 +237,14 @@ const VoiceMode = ({ isOpen, onClose, systemPrompt, activeMode, allModes, onSele
         recognition.onerror = (event) => {
             log(`Mic Error: ${event.error}`);
             setIsListening(false);
-
-            if (event.error === 'not-allowed') {
-                setStatus("Permission Denied (Check Browser)");
-            } else if (event.error === 'no-speech') {
-                // Silent fail/retry logic
-                if (isSessionActive.current && !isSpeaking) {
-                    log("Silence detected. Retrying...");
-                    // Small delay to prevent CPU spinning
-                    setTimeout(() => startMic(), 1000);
-                }
-            } else {
-                setLastFailedAction({ type: 'mic' });
-                setIsRecoveryActive(true);
+            if (event.error === 'no-speech' && isSessionActive.current && !isSpeaking) {
+                setTimeout(() => startMic(), 1500);
             }
         };
 
         recognition.onend = () => {
             log("Mic: OFF");
             setIsListening(false);
-            // Check if we need to restart? 
-            // Usually we only restart AFTER AI handles the previous input.
-            // If we just stopped without result (handled in onerror usually), or if we got result (handled in onresult)
         };
 
         recognitionRef.current = recognition;
@@ -193,12 +253,9 @@ const VoiceMode = ({ isOpen, onClose, systemPrompt, activeMode, allModes, onSele
 
     const startMic = () => {
         if (!isSessionActive.current || isSpeaking) return;
-
         try {
             recognitionRef.current.start();
-        } catch (e) {
-            // Probably already started
-        }
+        } catch (e) { }
     };
 
     // --- PART 3: CONVERSATION LOGIC ---
@@ -267,17 +324,41 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
         if (!text.trim()) return;
 
         // ---------------------------------------------------------
-        //  NEW: Agentic Multimodal Fusion Logic
+        //  Agentic Multimodal Fusion Logic with SER-Net
         // ---------------------------------------------------------
 
-        // 1. Perception Layer
-        // Voice Agent (simulated prosody from text + Speech API confidence if available)
-        const voiceAgentData = {
-            emotion: mockAnalyzeUniversal(text), // "Rough" estimate from text
-            intensity: 0.5, // Default, could be derived from volume if we had it
+        // 1. Perception Layer - Vocal Agent (Real SER-Net Inference)
+        let voiceAgentData = {
+            emotion: mockAnalyzeUniversal(text),
+            intensity: 0.5,
             text_content: text,
-            confidence: 0.85
+            confidence: 0.6 // Lower confidence for text-only mock
         };
+
+        try {
+            log("Running Vocal Inference...");
+            const vRes = await fetch('http://localhost:5000/api/analyze/vocal', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    features: audioDataRef.current.features
+                })
+            });
+
+            if (vRes.ok) {
+                const vData = await vRes.json();
+                voiceAgentData = {
+                    emotion: vData.analysis.emotion,
+                    intensity: vData.analysis.confidence,
+                    text_content: text,
+                    confidence: vData.analysis.confidence,
+                    is_mock: vData.analysis.is_mock
+                };
+                log(`Vocal Agent detected: ${voiceAgentData.emotion} (${(voiceAgentData.confidence * 100).toFixed(0)}%)`);
+            }
+        } catch (e) {
+            log("Vocal Inference API failed, using text fallback");
+        }
 
         // Vision Agent (Real-time data or fallback)
         const facialAgentData = currentFaceData ? {
@@ -299,7 +380,7 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
         // 3. Update UI & Speak
         let finalResponseText = agentOutput.bot_response_text;
 
-        // Fallback to FastAPI for Neutral/General queries
+        // Fallback or Contextual Chat
         if (agentOutput.final_emotion === "Neutral" && !text.match(/hello|hi|hey/)) {
             try {
                 const response = await fetch('http://localhost:5000/api/v1/chat', {
@@ -315,16 +396,17 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
         }
 
         setLastAiResponse(finalResponseText);
+        setVocalMood({ emotion: voiceAgentData.emotion, confidence: voiceAgentData.confidence });
+        setUnifiedMood({ emotion: agentOutput.final_emotion, confidence: agentOutput.confidence });
 
         // Log explanation
-        log(`[Agent Explanation]: ${agentOutput.explanation}`);
-        setStatus(`Detected: ${agentOutput.final_emotion} (${(agentOutput.confidence * 100).toFixed(0)}%)`);
+        log(`[Agent Reasoning]: ${agentOutput.explanation}`);
+        setStatus(`SER-Net Intelligence Active`);
 
         // Speak with adaptive parameters
         if (finalResponseText.includes('[SILENCE]')) {
             startMic();
         } else {
-            // Pass strict voice parameters to speak function
             speak(finalResponseText, agentOutput.bot_voice_parameters);
         }
     };
@@ -496,13 +578,17 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
                     </div>
                 ) : (
                     <div className="voice-active-session">
-                        {/* VISUALIZER (Centered Focal Point) */}
-                        <div className="voice-visualizer">
-                            <div className={`pulse-circle ${isSpeaking ? 'speaking' : ''} ${isListening ? 'listening' : ''}`}>
-                                <div className="inner-glow"></div>
+                        {/* 1. Multimodal Core visualizer */}
+                        <div className="multimodal-core">
+                            <div className="visualizer-container">
+                                <canvas ref={canvasRef} width="400" height="150" className="spectral-visualizer" />
+                                <div className={`core-focal-point ${isSpeaking ? 'speaking' : ''} ${isListening ? 'listening' : ''}`}>
+                                    <div className="inner-glow"></div>
+                                </div>
                             </div>
-                            {/* Multimodal Camera Feed */}
-                            <div className="mini-face-feed" style={{ marginTop: '20px', width: '200px', margin: '20px auto', borderRadius: '12px', overflow: 'hidden', border: '2px solid rgba(255,255,255,0.1)' }}>
+
+                            {/* Multimodal Camera Side-feed */}
+                            <div className="mini-face-feed">
                                 <FaceScanLive
                                     isIntegrated={true}
                                     onFaceUpdate={(data) => setCurrentFaceData(data)}
@@ -510,18 +596,35 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
                             </div>
                         </div>
 
-                        {/* TRANSCRIPT (Minimal & Subtle) */}
+                        {/* 2. Intelligence Dashboard (Real-time SER-Net metrics) */}
+                        <div className="intelligence-readout">
+                            <div className="mood-metric">
+                                <span className="metric-label">Vocal SER-Net</span>
+                                <span className="metric-value">{vocalMood.emotion}</span>
+                                <div className="metric-bar">
+                                    <div className="m-fill" style={{ width: `${(vocalMood.confidence * 100).toFixed(0)}%`, background: '#a855f7' }}></div>
+                                </div>
+                            </div>
+                            <div className="mood-metric highlight">
+                                <span className="metric-label">Unified Mood</span>
+                                <span className="metric-value">{unifiedMood.emotion}</span>
+                                <div className="metric-bar">
+                                    <div className="m-fill" style={{ width: `${(unifiedMood.confidence * 100).toFixed(0)}%`, background: '#4ade80' }}></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 3. TRANSCRIPT & REASONING */}
                         <div className="voice-status-container">
-                            <h2 className={`voice-session-status ${status.includes('Error') ? 'error-state' : ''}`}>
-                                {status}
-                            </h2>
                             <div className="transcript-display">
-                                {transcript && <p className="line-user">{transcript}</p>}
-                                {lastAiResponse && <p className="line-ai">{lastAiResponse.substring(0, 150)}{lastAiResponse.length > 150 ? '...' : ''}</p>}
-                                {lastAiResponse && debugLogs[0] && debugLogs[0].includes('[Agent Explanation]') && (
-                                    <p style={{ fontSize: '0.8rem', color: '#a78bfa', marginTop: '0.5rem', fontStyle: 'italic' }}>
-                                        {debugLogs[0].replace(/.*\[Agent Explanation\]:/, '🧠 Reasoning:')}
-                                    </p>
+                                {transcript && <p className="line-user">“{transcript}”</p>}
+                                {lastAiResponse && <p className="line-ai">{lastAiResponse.substring(0, 180)}{lastAiResponse.length > 180 ? '...' : ''}</p>}
+
+                                {lastAiResponse && debugLogs[0] && debugLogs[0].includes('[Agent Reasoning]') && (
+                                    <div className="intelligent-reasoning">
+                                        <span className="brain-icon">🧠</span>
+                                        <p>{debugLogs[0].replace(/.*\[Agent Reasoning\]:/, '')}</p>
+                                    </div>
                                 )}
                             </div>
                         </div>

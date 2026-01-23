@@ -16,6 +16,8 @@
     "@google/generative-ai": "^0.24.1",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.5.0",
+    "@splinetool/react-spline": "^4.1.0",
+    "@splinetool/runtime": "^1.12.39",
     "@supabase/supabase-js": "^2.91.1",
     "@types/three": "^0.182.0",
     "framer-motion": "^12.29.0",

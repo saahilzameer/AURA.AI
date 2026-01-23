@@ -1,12 +1,4 @@
-/**
- * Central Emotional Intelligence Orchestrator (CEIO)
- * 
- * IDENTITY & ROLE:
- * Synthesizes conflicting sensory data (Facial, Vocal, Text) to determine 
- * "True Emotional State" using the 55/38/7 Mehrabian Rule.
- * 
- * CORE EMOTIONS: [Happy, Sad, Angry, Confused, Neutral, Excited]
- */
+import { completeEmotionPack } from './emotionData.js';
 
 const SYSTEM_CONFIG = {
     fusion_weights: {
@@ -20,167 +12,139 @@ const SYSTEM_CONFIG = {
     }
 };
 
+/**
+ * Helper to map descriptive pitch/speed strings from Emotion Pack 3.0 to numeric values
+ */
+const mapVoiceParams = (pitchStr, speedStr) => {
+    let pitch = 1.0;
+    let rate = 1.0;
+
+    const lowerPitch = pitchStr.toLowerCase();
+    if (lowerPitch.includes("higher")) pitch = 1.2;
+    if (lowerPitch.includes("high")) pitch = 1.3;
+    if (lowerPitch.includes("uplifting")) pitch = 1.15;
+    if (lowerPitch.includes("gentle") || lowerPitch.includes("soothing")) pitch = 0.95;
+    if (lowerPitch.includes("lower") || lowerPitch.includes("muted")) pitch = 0.85;
+    if (lowerPitch.includes("hollow") || lowerPitch.includes("flat")) pitch = 0.8;
+    if (lowerPitch.includes("strained")) pitch = 1.1;
+
+    const lowerSpeed = speedStr.toLowerCase();
+    if (lowerSpeed.includes("faster") || lowerSpeed.includes("dynamic")) rate = 1.2;
+    if (lowerSpeed.includes("fast")) rate = 1.3;
+    if (lowerSpeed.includes("moderate")) rate = 1.0;
+    if (lowerSpeed.includes("slower") || lowerSpeed.includes("measured")) rate = 0.85;
+    if (lowerSpeed.includes("heavy") || lowerSpeed.includes("relaxed") || lowerSpeed.includes("dragging")) rate = 0.75;
+    if (lowerSpeed.includes("hesitant") || lowerSpeed.includes("sparse")) rate = 0.8;
+
+    return { pitch, rate };
+};
+
+/**
+ * Legacy Fallback Packs (for UI stability)
+ */
 const EMOTION_PACKS = {
-    "Happy": {
-        tone: "warm, uplifting",
-        responses: [
-            "Your energy is contagious! What sparked this?",
-            "That’s really nice to hear. I’m glad things are going well.",
-            "I can see the joy in your face, and it's great to see."
-        ],
-        voiceConfig: { pitch: 1.1, rate: 1.05 }
-    },
-    "Sad": {
-        tone: "soft, slower, lower-pitch",
-        responses: [
-            "I can hear a bit of sadness in your voice. I'm here for you—how can I help?",
-            "You seem a bit down. Let's take a breath—how can I make this easier?",
-            "It looks like you're carrying a lot right now. I'm listening."
-        ],
-        voiceConfig: { pitch: 0.85, rate: 0.85 } // Slow & Low
-    },
-    "Angry": {
-        tone: "calm, steady, de-escalating",
-        responses: [
-            "I can hear the frustration in your voice. Let's take a breath.",
-            "I can tell this is really bothering you. I'm listening.",
-            "It makes sense that you'd feel this way. Let's slow down."
-        ],
-        voiceConfig: { pitch: 0.9, rate: 0.9 } // Stable, slightly slower
-    },
-    "Confused": {
-        tone: "patient, clear, articulate",
-        responses: [
-            "It sounds like there's some uncertainty. Let me clarify.",
-            "I see a bit of confusion. Should I explain that part again?",
-            "Let's break this down step by step."
-        ],
-        voiceConfig: { pitch: 1.0, rate: 0.95 }
-    },
-    "Excited": {
-        tone: "high-energy, rapid, dynamic",
-        responses: [
-            "I can hear the hype in your voice! Tell me more!",
-            "That sounds amazing! I'm loving this energy!",
-            "Wow! That is huge news!"
-        ],
-        voiceConfig: { pitch: 1.25, rate: 1.2 }
-    },
-    "Neutral": {
-        tone: "attentive, balanced",
-        responses: [
-            "I'm listening. Go on.",
-            "I see. Tell me more about that.",
-            "I'm right here. What's on your mind?"
-        ],
-        voiceConfig: { pitch: 1.0, rate: 1.0 }
+    "Happy": { tone: "warm, uplifting", responses: ["That's wonderful to hear!", "I can feel your positive energy."], voiceConfig: { pitch: 1.1, rate: 1.05 } },
+    "Sad": { tone: "soft, slower, lower-pitch", responses: ["I'm here for you. It's okay to feel this way.", "I'm listening. Tell me more about what's happening."], voiceConfig: { pitch: 0.85, rate: 0.85 } },
+    "Angry": { tone: "calm, steady, de-escalating", responses: ["I understand that this is frustrating.", "Let's take a deep breath together."], voiceConfig: { pitch: 0.9, rate: 0.9 } },
+    "Confused": { tone: "patient, clear, articulate", responses: ["Let's try to break this down.", "I'm here to help clarify things."], voiceConfig: { pitch: 1.0, rate: 0.95 } },
+    "Excited": { tone: "high-energy, rapid, dynamic", responses: ["Wow! That sounds amazing!", "I'm so excited for you!"], voiceConfig: { pitch: 1.25, rate: 1.2 } },
+    "Neutral": { tone: "attentive, balanced", responses: ["I hear you.", "Please go on."], voiceConfig: { pitch: 1.0, rate: 1.0 } }
+};
+
+const lookupEmotionData = (emotionName) => {
+    const name = emotionName.toLowerCase();
+    for (const category of ['positiveEmotions', 'negativeEmotions', 'complexEmotions']) {
+        if (completeEmotionPack[category] && completeEmotionPack[category][name]) {
+            return completeEmotionPack[category][name];
+        }
     }
+    return null;
 };
 
 /**
  * AGENT-L (Literal Text Analysis - 7%)
- * Analyzes semantic sentiment of words only.
  */
 function analyzeTextSentiment(text) {
     if (!text) return { emotion: 'Neutral', confidence: 0.5 };
     const lower = text.toLowerCase();
 
-    // Simple Keyword Heuristics for "Literal Meaning"
+    for (const category of ['positiveEmotions', 'negativeEmotions']) {
+        for (const [key, data] of Object.entries(completeEmotionPack[category])) {
+            if (lower.split(' ').some(word => data.intensity.includes(word) || word === key)) {
+                return { emotion: key.charAt(0).toUpperCase() + key.slice(1), confidence: 0.85 };
+            }
+        }
+    }
+
     if (lower.match(/happy|great|good|awesome/)) return { emotion: 'Happy', confidence: 0.8 };
-    if (lower.match(/love|amazing/)) return { emotion: 'Excited', confidence: 0.9 };
-
-    // "Fine" and "Okay" are often neutral/dismissive in this context
+    if (lower.match(/love|amazing/)) return { emotion: 'Love', confidence: 0.9 };
     if (lower.match(/fine|okay/)) return { emotion: 'Neutral', confidence: 0.6 };
-
     if (lower.match(/sad|bad|terrible|hurt/)) return { emotion: 'Sad', confidence: 0.8 };
     if (lower.match(/angry|hate|mad/)) return { emotion: 'Angry', confidence: 0.8 };
-    if (lower.match(/what|why|how|confused/)) return { emotion: 'Confused', confidence: 0.8 };
 
     return { emotion: 'Neutral', confidence: 0.6 };
 }
 
 /**
  * AGENT-A (Vocal/Acoustic Analysis - 38%)
- * Analyzes Prosody (Tone, Pitch, Speed, Volume).
- * *Simulated via Text Formatting since we don't have raw audio features yet*
  */
 function analyzeVocalProsody(text) {
-    if (!text) return { emotion: 'Neutral', intensity: 0, confidence: 0.5 };
+    if (!text) return { emotion: 'Neutral', intensity: 0, confidence: 0 };
 
     const capsCount = (text.match(/[A-Z]/g) || []).length;
     const bangCount = (text.match(/!/g) || []).length;
     const dotsCount = (text.match(/\.\.\./g) || []).length;
 
-    let intensity = 0.3; // Default
+    let intensity = 0.3;
     let emotion = 'Neutral';
+    let confidence = 0.1;
 
-    // Heuristic: High Intensity (Caps/Bangs) -> Angry or Excited
     if (capsCount > 3 || bangCount > 0) {
         intensity = 0.9;
-        // Disambiguate based on words (rough approx for Audio)
         emotion = text.match(/WOW|YES|YAY/) ? 'Excited' : 'Angry';
-    }
-    // Heuristic: Low Tempo (Ellipses) -> Sad or Confused
-    else if (dotsCount > 0) {
+        confidence = 0.4; // Text-based prosody is low confidence
+    } else if (dotsCount > 0) {
         intensity = 0.2;
         emotion = 'Sad';
+        confidence = 0.4;
     }
 
-    return { emotion, intensity, confidence: 0.7 };
+    return { emotion, intensity, confidence };
 }
 
 /**
  * AGENT-F (Fusion Decision Agent)
- * Implements 55/38/7 Rule & Conflict Resolution.
  */
 function fuseModalities(facial, vocal, textAnalysis) {
     const faceEmo = facial.predicted_emotion || 'Neutral';
     const faceConf = facial.confidence_score || 0;
-
     const voiceEmo = vocal.emotion || 'Neutral';
     const voiceConf = vocal.confidence || 0;
     const voiceInt = vocal.intensity || 0;
-
     const textEmo = textAnalysis.emotion || 'Neutral';
     const textConf = textAnalysis.confidence || 0;
 
-    let decision = {
-        emotion: 'Neutral',
-        confidence: 0,
-        reasoning: ""
-    };
-
-    // ---------------------------------------------------------
-    // CONFLICT LOGIC #1: LEAKAGE (Voice overrides Text Mask)
-    // Scenario: Text="I'm fine" (Neutral), Voice=Trembling/LOUD (High Intensity)
-    // ---------------------------------------------------------
-    if (voiceInt > SYSTEM_CONFIG.thresholds.leakage_intensity && textEmo === 'Neutral') {
+    if (voiceInt > SYSTEM_CONFIG.thresholds.leakage_intensity && textEmo === 'Neutral' && voiceConf > 0.6) {
         return {
             emotion: voiceEmo,
-            confidence: 0.9,
-            reasoning: `[Internal Logic]: Text is '${textEmo}' (Masking), but Vocal Intensity is High (${voiceInt}). Detecting Emotional Leakage.`
+            confidence: 0.95,
+            reasoning: `[Internal Logic]: Leakage detected. High-confidence Vocal Tone (${voiceEmo}) overrides mask.`
         };
     }
 
-    // ---------------------------------------------------------
-    // CONFLICT LOGIC #2: MASKING (Face overrides Text)
-    // Scenario: Text="I'm good" (Happy), Face="Sad"
-    // ---------------------------------------------------------
     if ((textEmo === 'Happy' || textEmo === 'Neutral') &&
         (faceEmo === 'Sad' || faceEmo === 'Angry') &&
         faceConf > SYSTEM_CONFIG.thresholds.masking_confidence) {
         return {
             emotion: faceEmo,
             confidence: faceConf,
-            reasoning: `[Internal Logic]: User said '${textEmo}' but visual micro-expressions reveal '${faceEmo}'. Flagging as Masking/Sarcasm.`
+            reasoning: `[Internal Logic]: Masking/Sarcasm detected via facial micro-expressions.`
         };
     }
 
-    // ---------------------------------------------------------
-    // LOGIC #3: MEHRABIAN WEIGHTED VOTING (55/38/7)
-    // ---------------------------------------------------------
     let scores = {};
     const addScore = (emo, weight, conf) => {
+        if (conf <= 0) return;
         if (!scores[emo]) scores[emo] = 0;
         scores[emo] += weight * conf;
     };
@@ -188,6 +152,10 @@ function fuseModalities(facial, vocal, textAnalysis) {
     addScore(faceEmo, SYSTEM_CONFIG.fusion_weights.face, faceConf);
     addScore(voiceEmo, SYSTEM_CONFIG.fusion_weights.voice, voiceConf);
     addScore(textEmo, SYSTEM_CONFIG.fusion_weights.text, textConf);
+
+    if (Object.keys(scores).length === 0) {
+        return { emotion: 'Neutral', confidence: 0.5, reasoning: "[Internal Logic]: Defaulting to Neutral." };
+    }
 
     let winner = 'Neutral';
     let maxScore = -1;
@@ -202,7 +170,7 @@ function fuseModalities(facial, vocal, textAnalysis) {
     return {
         emotion: winner,
         confidence: maxScore,
-        reasoning: `[Internal Logic]: Weighted Fusion Result. Face(${faceEmo})*0.55 + Voice(${voiceEmo})*0.38 + Text(${textEmo})*0.07. Winner: ${winner}.`
+        reasoning: `[Multimodal Fusion]: Combined data from Frontal Camera and SER-Net (Winner: ${winner}).`
     };
 }
 
@@ -211,43 +179,88 @@ function fuseModalities(facial, vocal, textAnalysis) {
  */
 export function getAgentResponse(inputData) {
     const { facial_agent, voice_agent, user_text } = inputData;
+    const cleanText = (user_text || "").trim();
 
-    // Step 1: Agent-L (Text)
-    const agentL = analyzeTextSentiment(user_text);
+    const agentL = analyzeTextSentiment(cleanText);
 
-    // Step 2: Agent-A (Voice)
-    // If external voice agent data provided, use it; else simulate
-    const agentA = (voice_agent && voice_agent.text_content)
-        ? analyzeVocalProsody(voice_agent.text_content) // Use the text content to simulate prosody (caps/tempo)
-        : analyzeVocalProsody(user_text);
+    // Check if we have real Vocal Data from SER-Net backend
+    let agentA;
+    if (voice_agent && voice_agent.emotion && voice_agent.confidence > 0.45) {
+        // High confidence real vocal analysis
+        agentA = {
+            emotion: voice_agent.emotion,
+            intensity: voice_agent.intensity || 0.5,
+            confidence: voice_agent.confidence
+        };
+    } else {
+        // Fallback to text-based prosody
+        agentA = analyzeVocalProsody(cleanText);
+    }
 
-    // Step 3: Agent-V (Face)
-    // Ensure we have a valid object even if empty
     const agentV = facial_agent || { predicted_emotion: 'Neutral', confidence_score: 0 };
 
-    // Step 4: Agent-F (Fusion)
     const fusion = fuseModalities(agentV, agentA, agentL);
 
-    // Step 5: Response Generation (Tone Matching)
     let finalKey = fusion.emotion;
-    if (!EMOTION_PACKS[finalKey]) finalKey = 'Neutral';
-    const pack = EMOTION_PACKS[finalKey];
+    let responseText = "";
+    let emoji = "🤖";
+    let detectedTone = "neutral";
+    let voiceParams = { pitch: 1.0, rate: 1.0 };
 
-    const responseText = pack.responses[Math.floor(Math.random() * pack.responses.length)];
+    const lowerText = cleanText.toLowerCase();
+    let qaMatch = null;
+
+    for (const category of ['positiveEmotions', 'negativeEmotions', 'complexEmotions']) {
+        if (!completeEmotionPack[category]) continue;
+        for (const [key, data] of Object.entries(completeEmotionPack[category])) {
+            const found = data.questions.find(q => lowerText.includes(q.q.toLowerCase()));
+            if (found) {
+                qaMatch = found;
+                // Use data.emotion if present, else use the object key
+                const emoName = data.emotion || key;
+                finalKey = emoName.charAt(0).toUpperCase() + emoName.slice(1);
+                emoji = data.emoji;
+                detectedTone = found.tone;
+                voiceParams = mapVoiceParams(data.pitch, data.speed);
+                break;
+            }
+        }
+        if (qaMatch) break;
+    }
+
+    if (qaMatch) {
+        responseText = qaMatch.a;
+    } else {
+        const expandedData = lookupEmotionData(finalKey);
+        if (expandedData && expandedData.questions.length > 0) {
+            const randomQA = expandedData.questions[Math.floor(Math.random() * expandedData.questions.length)];
+            responseText = randomQA.a;
+            emoji = expandedData.emoji;
+            detectedTone = randomQA.tone || expandedData.voiceTone;
+            voiceParams = mapVoiceParams(expandedData.pitch, expandedData.speed);
+        } else {
+            const legacyPack = EMOTION_PACKS[finalKey] || EMOTION_PACKS['Neutral'];
+            responseText = legacyPack.responses[Math.floor(Math.random() * legacyPack.responses.length)];
+            voiceParams = legacyPack.voiceConfig;
+        }
+    }
 
     return {
         final_emotion: finalKey,
         confidence: fusion.confidence,
         bot_response_text: responseText,
-        bot_voice_parameters: pack.voiceConfig,
-        explanation: fusion.reasoning, // Matches [Internal Logic] format for UI
+        bot_voice_parameters: voiceParams,
+        emoji: emoji,
+        tone_description: detectedTone,
+        explanation: qaMatch ? `[Internal Logic]: Q&A Match (${detectedTone} tone).` : fusion.reasoning,
         metadata: {
             text_emotion: agentL.emotion,
             face_emotion: agentV.predicted_emotion,
-            voice_emotion: agentA.emotion
+            voice_emotion: agentA.emotion,
+            is_qa_match: !!qaMatch
         }
     };
 }
 
-// Export for legacy compatibility
 export const mockAnalyzeUniversal = (text) => analyzeTextSentiment(text).emotion;
+

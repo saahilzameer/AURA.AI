@@ -566,14 +566,6 @@ const App = () => {
 
                 <div className="chat-input-wrapper">
                     <div className="chat-input-pill">
-                        <button
-                            className="voice-trigger-btn"
-                            onClick={toggleVoiceMode}
-                            title="Speak to AURA .AI"
-                            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.2rem', marginRight: '0.5rem' }}
-                        >
-                            🎙️
-                        </button>
                         <textarea
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
