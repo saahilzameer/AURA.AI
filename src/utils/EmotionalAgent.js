@@ -1,306 +1,253 @@
 /**
- * Agentic Emotion-Aware Assistant
- * System Mode: lightweight_rule_based_no_llm
+ * Central Emotional Intelligence Orchestrator (CEIO)
  * 
- * Objective: Generate human-like, empathetic responses using emotion packs and rules
- * without any LLM or keyword-only replies.
+ * IDENTITY & ROLE:
+ * Synthesizes conflicting sensory data (Facial, Vocal, Text) to determine 
+ * "True Emotional State" using the 55/38/7 Mehrabian Rule.
+ * 
+ * CORE EMOTIONS: [Happy, Sad, Angry, Confused, Neutral, Excited]
  */
 
 const SYSTEM_CONFIG = {
-    hard_guards: {
-        disable_keyword_only_replies: true,
-        minimum_response_words: 6,
-        reject_single_word_output: true,
-        emotion_first_always: true
+    fusion_weights: {
+        face: 0.55,   // Agent-V
+        voice: 0.38,  // Agent-A
+        text: 0.07    // Literal Words
+    },
+    thresholds: {
+        leakage_intensity: 0.75, // If voice intensity > 0.75, it's a "Leakage"
+        masking_confidence: 0.60  // Min confidence to claim masking
     }
 };
 
 const EMOTION_PACKS = {
-    // --- POSITIVE PACK ---
-    "Happiness": {
+    "Happy": {
         tone: "warm, uplifting",
-        strategy: "reinforce positivity",
         responses: [
-            "That’s really nice to hear. I’m glad things are going well for you.",
-            "That sounds like a positive moment. Want to share more?"
+            "Your energy is contagious! What sparked this?",
+            "That’s really nice to hear. I’m glad things are going well.",
+            "I can see the joy in your face, and it's great to see."
         ],
         voiceConfig: { pitch: 1.1, rate: 1.05 }
     },
-    "Excitement": {
-        tone: "energetic, enthusiastic",
-        strategy: "amplify energy",
+    "Sad": {
+        tone: "soft, slower, lower-pitch",
         responses: [
-            "That’s exciting! Your energy really comes through.",
-            "Wow, that sounds amazing. Tell me more!"
+            "I can hear a bit of sadness in your voice. I'm here for you—how can I help?",
+            "You seem a bit down. Let's take a breath—how can I make this easier?",
+            "It looks like you're carrying a lot right now. I'm listening."
         ],
-        voiceConfig: { pitch: 1.3, rate: 1.2 }
+        voiceConfig: { pitch: 0.85, rate: 0.85 } // Slow & Low
     },
-    "Pride": {
-        tone: "affirming, respectful",
-        strategy: "acknowledge achievement",
+    "Angry": {
+        tone: "calm, steady, de-escalating",
         responses: [
-            "You’ve clearly put in effort, and it shows.",
-            "That’s something to be proud of."
+            "I can hear the frustration in your voice. Let's take a breath.",
+            "I can tell this is really bothering you. I'm listening.",
+            "It makes sense that you'd feel this way. Let's slow down."
         ],
-        voiceConfig: { pitch: 1.0, rate: 1.0 }
+        voiceConfig: { pitch: 0.9, rate: 0.9 } // Stable, slightly slower
     },
-    "Gratitude": {
-        tone: "polite, warm",
-        strategy: "reciprocate appreciation",
+    "Confused": {
+        tone: "patient, clear, articulate",
         responses: [
-            "You’re welcome. I’m glad I could help.",
-            "I appreciate you saying that."
-        ],
-        voiceConfig: { pitch: 1.0, rate: 1.0 }
-    },
-    "Relief": {
-        tone: "calm, soothing",
-        strategy: "confirm safety or success",
-        responses: [
-            "I’m glad that pressure is off now.",
-            "That sounds like a weight has been lifted."
-        ],
-        voiceConfig: { pitch: 0.9, rate: 0.9 }
-    },
-
-    // --- NEGATIVE PACK ---
-    "Sadness": {
-        tone: "gentle, empathetic",
-        strategy: "comfort and listen",
-        responses: [
-            "That sounds really heavy. I’m here with you.",
-            "I’m sorry you’re feeling this way. You don’t have to face it alone."
-        ],
-        voiceConfig: { pitch: 0.85, rate: 0.85 }
-    },
-    "Anger": {
-        tone: "calm, steady",
-        strategy: "de-escalate and validate",
-        responses: [
-            "I can sense how frustrating this is. Let’s slow things down.",
-            "Your feelings are valid. I’m listening."
-        ],
-        voiceConfig: { pitch: 0.8, rate: 0.9 }
-    },
-    "Fear": {
-        tone: "reassuring, protective",
-        strategy: "reduce uncertainty",
-        responses: [
-            "I understand this feels scary. Let’s take it step by step.",
-            "You’re safe right now. I’m here with you."
-        ],
-        voiceConfig: { pitch: 1.1, rate: 1.1 }
-    },
-    "Anxiety": {
-        tone: "supportive, grounding",
-        strategy: "provide structure",
-        responses: [
-            "Let’s pause and take this one step at a time.",
-            "It’s okay to feel this way. We can work through it together."
-        ],
-        voiceConfig: { pitch: 0.95, rate: 0.85 }
-    },
-    "Frustration": {
-        tone: "patient, helpful",
-        strategy: "reduce friction",
-        responses: [
-            "I know this feels blocking right now. Let’s find a way forward.",
-            "That does sound frustrating. Let me help."
-        ],
-        voiceConfig: { pitch: 0.9, rate: 0.95 }
-    },
-    "Loneliness": {
-        tone: "warm, present",
-        strategy: "offer companionship",
-        responses: [
-            "You’re not alone right now. I’m here with you.",
-            "I’m glad you reached out."
+            "It sounds like there's some uncertainty. Let me clarify.",
+            "I see a bit of confusion. Should I explain that part again?",
+            "Let's break this down step by step."
         ],
         voiceConfig: { pitch: 1.0, rate: 0.95 }
     },
-    "Guilt": {
-        tone: "non-judgmental",
-        strategy: "encourage self-forgiveness",
+    "Excited": {
+        tone: "high-energy, rapid, dynamic",
         responses: [
-            "Mistakes happen. What matters is learning from them.",
-            "Be gentle with yourself."
+            "I can hear the hype in your voice! Tell me more!",
+            "That sounds amazing! I'm loving this energy!",
+            "Wow! That is huge news!"
         ],
-        voiceConfig: { pitch: 0.9, rate: 0.9 }
-    },
-    "Shame": {
-        tone: "compassionate",
-        strategy: "affirm self-worth",
-        responses: [
-            "This doesn’t define who you are.",
-            "You still deserve understanding and respect."
-        ],
-        voiceConfig: { pitch: 0.9, rate: 0.9 }
-    },
-
-    // --- COGNITIVE PACK ---
-    "Confusion": {
-        tone: "patient, clear",
-        strategy: "explain step by step",
-        responses: [
-            "That’s okay. Let me explain this clearly.",
-            "Which part should we go through first?"
-        ],
-        voiceConfig: { pitch: 1.0, rate: 0.95 }
-    },
-    "Curiosity": {
-        tone: "engaging, informative",
-        strategy: "encourage exploration",
-        responses: [
-            "That’s a good question. Let’s explore it.",
-            "I like your curiosity. Here’s how it works."
-        ],
-        voiceConfig: { pitch: 1.1, rate: 1.05 }
-    },
-    "Boredom": {
-        tone: "light, re-engaging",
-        strategy: "increase engagement",
-        responses: [
-            "Let’s make this more interesting.",
-            "Want to try something different?"
-        ],
-        voiceConfig: { pitch: 0.9, rate: 1.0 }
+        voiceConfig: { pitch: 1.25, rate: 1.2 }
     },
     "Neutral": {
-        tone: "professional",
-        strategy: "assist efficiently",
+        tone: "attentive, balanced",
         responses: [
-            "Alright. How can I help you? I'm listening.",
-            "I’m listening right now. What’s on your mind?"
-        ],
-        voiceConfig: { pitch: 1.0, rate: 1.0 }
-    },
-
-    // --- COMPLEX PACK ---
-    "Mixed_Emotions": {
-        tone: "balanced, validating",
-        strategy: "acknowledge complexity",
-        responses: [
-            "It sounds like you’re feeling more than one thing at once.",
-            "That mix of emotions makes sense."
-        ],
-        voiceConfig: { pitch: 1.0, rate: 1.0 }
-    },
-    "Emotional_Ambiguity": {
-        tone: "transparent",
-        strategy: "ask clarification",
-        responses: [
-            "I might not be reading this perfectly. How are you feeling?",
-            "Can you tell me a bit more about what’s going on?"
-        ],
-        voiceConfig: { pitch: 1.0, rate: 1.0 }
-    },
-    "Emotional_Drift": {
-        tone: "adaptive",
-        strategy: "adjust gradually",
-        responses: [
-            "I notice things feel different now compared to earlier.",
-            "Let’s adjust based on how you’re feeling right now."
+            "I'm listening. Go on.",
+            "I see. Tell me more about that.",
+            "I'm right here. What's on your mind?"
         ],
         voiceConfig: { pitch: 1.0, rate: 1.0 }
     }
 };
 
 /**
- * Fuse facial and voice inputs using Multi-Agent Confidence Weighting.
+ * AGENT-L (Literal Text Analysis - 7%)
+ * Analyzes semantic sentiment of words only.
  */
-function fuseEmotions(facial, voice, context) {
-    // 1. Check for Agreement
-    if (facial.predicted_emotion === voice.predicted_emotion) {
+function analyzeTextSentiment(text) {
+    if (!text) return { emotion: 'Neutral', confidence: 0.5 };
+    const lower = text.toLowerCase();
+
+    // Simple Keyword Heuristics for "Literal Meaning"
+    if (lower.match(/happy|great|good|awesome/)) return { emotion: 'Happy', confidence: 0.8 };
+    if (lower.match(/love|amazing/)) return { emotion: 'Excited', confidence: 0.9 };
+
+    // "Fine" and "Okay" are often neutral/dismissive in this context
+    if (lower.match(/fine|okay/)) return { emotion: 'Neutral', confidence: 0.6 };
+
+    if (lower.match(/sad|bad|terrible|hurt/)) return { emotion: 'Sad', confidence: 0.8 };
+    if (lower.match(/angry|hate|mad/)) return { emotion: 'Angry', confidence: 0.8 };
+    if (lower.match(/what|why|how|confused/)) return { emotion: 'Confused', confidence: 0.8 };
+
+    return { emotion: 'Neutral', confidence: 0.6 };
+}
+
+/**
+ * AGENT-A (Vocal/Acoustic Analysis - 38%)
+ * Analyzes Prosody (Tone, Pitch, Speed, Volume).
+ * *Simulated via Text Formatting since we don't have raw audio features yet*
+ */
+function analyzeVocalProsody(text) {
+    if (!text) return { emotion: 'Neutral', intensity: 0, confidence: 0.5 };
+
+    const capsCount = (text.match(/[A-Z]/g) || []).length;
+    const bangCount = (text.match(/!/g) || []).length;
+    const dotsCount = (text.match(/\.\.\./g) || []).length;
+
+    let intensity = 0.3; // Default
+    let emotion = 'Neutral';
+
+    // Heuristic: High Intensity (Caps/Bangs) -> Angry or Excited
+    if (capsCount > 3 || bangCount > 0) {
+        intensity = 0.9;
+        // Disambiguate based on words (rough approx for Audio)
+        emotion = text.match(/WOW|YES|YAY/) ? 'Excited' : 'Angry';
+    }
+    // Heuristic: Low Tempo (Ellipses) -> Sad or Confused
+    else if (dotsCount > 0) {
+        intensity = 0.2;
+        emotion = 'Sad';
+    }
+
+    return { emotion, intensity, confidence: 0.7 };
+}
+
+/**
+ * AGENT-F (Fusion Decision Agent)
+ * Implements 55/38/7 Rule & Conflict Resolution.
+ */
+function fuseModalities(facial, vocal, textAnalysis) {
+    const faceEmo = facial.predicted_emotion || 'Neutral';
+    const faceConf = facial.confidence_score || 0;
+
+    const voiceEmo = vocal.emotion || 'Neutral';
+    const voiceConf = vocal.confidence || 0;
+    const voiceInt = vocal.intensity || 0;
+
+    const textEmo = textAnalysis.emotion || 'Neutral';
+    const textConf = textAnalysis.confidence || 0;
+
+    let decision = {
+        emotion: 'Neutral',
+        confidence: 0,
+        reasoning: ""
+    };
+
+    // ---------------------------------------------------------
+    // CONFLICT LOGIC #1: LEAKAGE (Voice overrides Text Mask)
+    // Scenario: Text="I'm fine" (Neutral), Voice=Trembling/LOUD (High Intensity)
+    // ---------------------------------------------------------
+    if (voiceInt > SYSTEM_CONFIG.thresholds.leakage_intensity && textEmo === 'Neutral') {
         return {
-            emotion: facial.predicted_emotion,
-            confidence: (facial.confidence_score + voice.confidence_score) / 2
+            emotion: voiceEmo,
+            confidence: 0.9,
+            reasoning: `[Internal Logic]: Text is '${textEmo}' (Masking), but Vocal Intensity is High (${voiceInt}). Detecting Emotional Leakage.`
         };
     }
 
-    // 2. Disagreement: Prioritize Higher Confidence
-    const winner = facial.confidence_score > voice.confidence_score ? facial : voice;
-    const loser = facial.confidence_score > voice.confidence_score ? voice : facial;
-    const diff = winner.confidence_score - loser.confidence_score;
-
-    if (diff >= 0.15) {
+    // ---------------------------------------------------------
+    // CONFLICT LOGIC #2: MASKING (Face overrides Text)
+    // Scenario: Text="I'm good" (Happy), Face="Sad"
+    // ---------------------------------------------------------
+    if ((textEmo === 'Happy' || textEmo === 'Neutral') &&
+        (faceEmo === 'Sad' || faceEmo === 'Angry') &&
+        faceConf > SYSTEM_CONFIG.thresholds.masking_confidence) {
         return {
-            emotion: winner.predicted_emotion,
-            confidence: winner.confidence_score
+            emotion: faceEmo,
+            confidence: faceConf,
+            reasoning: `[Internal Logic]: User said '${textEmo}' but visual micro-expressions reveal '${faceEmo}'. Flagging as Masking/Sarcasm.`
         };
     }
 
-    // 3. Ambiguity
+    // ---------------------------------------------------------
+    // LOGIC #3: MEHRABIAN WEIGHTED VOTING (55/38/7)
+    // ---------------------------------------------------------
+    let scores = {};
+    const addScore = (emo, weight, conf) => {
+        if (!scores[emo]) scores[emo] = 0;
+        scores[emo] += weight * conf;
+    };
+
+    addScore(faceEmo, SYSTEM_CONFIG.fusion_weights.face, faceConf);
+    addScore(voiceEmo, SYSTEM_CONFIG.fusion_weights.voice, voiceConf);
+    addScore(textEmo, SYSTEM_CONFIG.fusion_weights.text, textConf);
+
+    let winner = 'Neutral';
+    let maxScore = -1;
+
+    for (const [emo, score] of Object.entries(scores)) {
+        if (score > maxScore) {
+            maxScore = score;
+            winner = emo;
+        }
+    }
+
     return {
-        emotion: "Emotional_Ambiguity",
-        confidence: 0.6
+        emotion: winner,
+        confidence: maxScore,
+        reasoning: `[Internal Logic]: Weighted Fusion Result. Face(${faceEmo})*0.55 + Voice(${voiceEmo})*0.38 + Text(${textEmo})*0.07. Winner: ${winner}.`
     };
 }
 
 /**
- * Main Agent Entry Point
+ * MAIN ORCHESTRATOR
  */
 export function getAgentResponse(inputData) {
-    const { facial_agent, voice_agent, context } = inputData;
+    const { facial_agent, voice_agent, user_text } = inputData;
 
-    // 1. Detect Emotion
-    const decision = fuseEmotions(facial_agent, voice_agent, context);
-    const emotionData = EMOTION_PACKS[decision.emotion] || EMOTION_PACKS["Neutral"];
+    // Step 1: Agent-L (Text)
+    const agentL = analyzeTextSentiment(user_text);
 
-    // 2. Select Response Template
-    const templates = emotionData.responses;
-    let selectedResponse = templates[Math.floor(Math.random() * templates.length)];
+    // Step 2: Agent-A (Voice)
+    // If external voice agent data provided, use it; else simulate
+    const agentA = (voice_agent && voice_agent.text_content)
+        ? analyzeVocalProsody(voice_agent.text_content) // Use the text content to simulate prosody (caps/tempo)
+        : analyzeVocalProsody(user_text);
 
-    // 3. Hard Guards Check
-    if (SYSTEM_CONFIG.hard_guards.minimum_response_words > 0) {
-        const wordCount = selectedResponse.split(' ').length;
-        if (wordCount < SYSTEM_CONFIG.hard_guards.minimum_response_words) {
-            // If response is too short, append a generic closer to meet length
-            selectedResponse += " I am here to support you.";
-        }
-    }
+    // Step 3: Agent-V (Face)
+    // Ensure we have a valid object even if empty
+    const agentV = facial_agent || { predicted_emotion: 'Neutral', confidence_score: 0 };
 
-    // 4. Construct Output
+    // Step 4: Agent-F (Fusion)
+    const fusion = fuseModalities(agentV, agentA, agentL);
+
+    // Step 5: Response Generation (Tone Matching)
+    let finalKey = fusion.emotion;
+    if (!EMOTION_PACKS[finalKey]) finalKey = 'Neutral';
+    const pack = EMOTION_PACKS[finalKey];
+
+    const responseText = pack.responses[Math.floor(Math.random() * pack.responses.length)];
+
     return {
-        final_emotion: decision.emotion,
-        confidence_score: decision.confidence,
-        bot_response_text: selectedResponse,
-        bot_voice_parameters: emotionData.voiceConfig,
-        explanation: `Using ${decision.emotion} pack with ${emotionData.strategy} strategy.`,
+        final_emotion: finalKey,
+        confidence: fusion.confidence,
+        bot_response_text: responseText,
+        bot_voice_parameters: pack.voiceConfig,
+        explanation: fusion.reasoning, // Matches [Internal Logic] format for UI
         metadata: {
-            tone: emotionData.tone
+            text_emotion: agentL.emotion,
+            face_emotion: agentV.predicted_emotion,
+            voice_emotion: agentA.emotion
         }
     };
 }
 
-// Updated Mock Analysis to map to NEW Emotional Packs
-export function mockAnalyzeUniversal(text) {
-    const lower = text.toLowerCase();
-
-    // Positive
-    if (lower.match(/happy|great|good/)) return "Happiness";
-    if (lower.match(/excited|wow|amazing/)) return "Excitement";
-    if (lower.match(/proud|did it|achievement/)) return "Pride";
-    if (lower.match(/thanks|thank you|grateful/)) return "Gratitude";
-    if (lower.match(/relief|phew|better/)) return "Relief";
-
-    // Negative
-    if (lower.match(/sad|cry|heavy/)) return "Sadness";
-    if (lower.match(/angry|hate|furious|mad/)) return "Anger";
-    if (lower.match(/scared|fear|afraid/)) return "Fear";
-    if (lower.match(/anxious|worry|nervous/)) return "Anxiety";
-    if (lower.match(/stuck|annoyed/)) return "Frustration";
-    if (lower.match(/alone|isolated/)) return "Loneliness";
-    if (lower.match(/guilt|fault|sorry/)) return "Guilt";
-    if (lower.match(/shame|embarrassed/)) return "Shame";
-
-    // Cognitive
-    if (lower.match(/confused|what|don't understand/)) return "Confusion";
-    if (lower.match(/curious|why|how/)) return "Curiosity";
-    if (lower.match(/bored|dull/)) return "Boredom";
-
-    // Complex
-    if (lower.match(/mixed|weird/)) return "Mixed_Emotions";
-    if (lower.match(/unsure|maybe/)) return "Emotional_Ambiguity";
-
-    return "Neutral";
-}
+// Export for legacy compatibility
+export const mockAnalyzeUniversal = (text) => analyzeTextSentiment(text).emotion;

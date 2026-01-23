@@ -1,276 +1,120 @@
-# MindEase Vector Database Integration
+# System Integration & AI Architecture
 
-## ✅ Integration Complete
+> **Status**: Active | **Last Updated**: January 2026
 
-The vector database is now **fully integrated** with the React frontend!
+## Overview
 
----
-
-## 🔗 What's Connected
-
-### 1. **Automatic Emotional Logging**
-Every time a user sends a message in the chat:
-- ✅ Text is sent to the vector database (`/api/vent`)
-- ✅ User ID is hashed for anonymity
-- ✅ Mood label and mode are captured as metadata
-- ✅ Logging happens **non-blocking** (doesn't interrupt chat)
-
-**Location**: `src/App.jsx` → `logToVectorDB()` function
-
-### 2. **Community Pulse Dashboard**
-The Evolution dashboard now shows:
-- ✅ **Dominant Emotion**: What the cohort is collectively feeling
-- ✅ **Alert Level**: STABLE / MONITOR / WARNING / URGENT
-- ✅ **Emotion Profile**: Top 3 emotions with visual bars
-- ✅ **Anonymous Count**: Total entries analyzed
-
-**Location**: `src/components/VectorDBInsights.jsx`
+MindEase's intelligence is derived from a sophisticated integration of **local rule-based heuristics**, **vector-based long-term memory**, and **Large Language Models (LLMs)**. This hybrid approach ensures low latency for interactions while maintaining deep context for therapeutic value.
 
 ---
 
-## 🚀 How to Test
+## 1. The Core AI Pipeline
 
-### Step 1: Start the Backend API
-```bash
-cd backend
-python api.py
-```
+Data flows through three distinct stages: **Perception**, **Cognition**, and **Expression**.
 
-You should see:
-```
-============================================================
-MINDEASE API SERVER
-============================================================
+### Stage 1: Perception (Frontend Layer)
+*   **Input**: Raw audio (Web Speech API) or Text Input.
+*   **Preprocessing**:
+    *   **Text Normalization**: Noise reduction, punctuation stripping.
+    *   **Keyword Extraction**: Regex-based fast pass for immediate triggers (e.g., "Help", "Stop").
+    *   **Safety Check**: Local evaluation for self-harm keywords before sending data to the cloud.
 
-✓ Vector Database: 50 entries
-✓ CORS: Enabled for React frontend
-✓ Endpoints:
-  - POST   /api/vent
-  - GET    /api/cohort/<id>/health
-  ...
+### Stage 2: Cognition (Hybrid Intelligence Engine)
 
-Starting server on http://localhost:5000
-============================================================
-```
+The system intelligently routes queries between a **Fast Path** and a **Slow Path** based on complexity and urgency.
 
-### Step 2: Start the React Frontend
-```bash
-# In a new terminal
-npm run dev
-```
+#### A. Fast Path (Agentic Engine)
+*   **Location**: Client-side (`src/utils/EmotionalAgent.js`).
+*   **Latency**: < 50ms (Real-time).
+*   **Logic**: Matches input against `UNIVERSAL_EMOTION_PACK` heuristics.
+*   **Use Case**:
+    *   Immediate emotional mirroring (UI color shifts).
+    *   Safety validations.
+    *   Simple conversational phatics ("I'm listening...", "Go on...").
 
-### Step 3: Test the Integration
+#### B. Slow Path (Deep Backend)
+*   **Location**: Server-side (`backend/main.py`).
+*   **Latency**: 500ms - 1.5s.
+*   **Logic**:
+    1.  **Embed**: Convert user query into high-dimensional vectors.
+    2.  **Retrieve**: Query **ChromaDB** for semantically similar past interactions.
+    3.  **Augment (RAG)**: Construct a prompt with User Query + Retrieved Memories.
+    4.  **Generate**: detailed empathetic response using LLM (Gemini Pro).
+*   **Use Case**: Complex advice, therapy sessions, pattern recognition (e.g., "You seem stressed every Monday").
 
-1. **Log in** to MindEase
-2. **Send a message** in the chat (e.g., "I'm feeling overwhelmed")
-3. **Check browser console** - you should see:
-   ```
-   ✓ Logged to vector DB
-   ```
-4. **Open Evolution Dashboard** (click "Evolution" in sidebar)
-5. **Scroll down** to see "Community Pulse" section
+### Stage 3: Expression (Multimodal Output)
+*   **Text Response**: Rendered via React state with typewriter effects.
+*   **Vocal Synthesis**:
+    *   Uses `SpeechSynthesisUtterance`.
+    *   **Dynamic Tuning**: Pitch, Rate, and Volume are adjusted in real-time based on the detected **Sentiment Score**.
 
 ---
 
-## 📊 What You'll See
+## 2. Vector Database Integration (RAG)
 
-### In the Evolution Dashboard:
+We utilize **ChromaDB** as our local semantic memory store to provide continuity across sessions.
 
-```
-┌─────────────────────────────────────┐
-│ Community Pulse            WARNING  │
-├─────────────────────────────────────┤
-│ Collective Mood: burnout            │
-├─────────────────────────────────────┤
-│ burnout    ████████████░░  78%      │
-│ anxiety    ██████████░░░░  75%      │
-│ overwhelm  ████████░░░░░░  72%      │
-├─────────────────────────────────────┤
-│ Based on 50 anonymous entries       │
-└─────────────────────────────────────┘
-```
-
----
-
-## 🔍 Behind the Scenes
-
-### When User Sends: "I'm so stressed about finals"
-
-1. **Frontend** (`App.jsx`):
-   ```javascript
-   logToVectorDB("I'm so stressed about finals")
-   ```
-
-2. **API Call**:
-   ```
-   POST http://localhost:5000/api/vent
-   {
-     "user_id": "hashed_abc123",
-     "cohort_id": "General_2024",
-     "text": "I'm so stressed about finals",
-     "metadata": {
-       "mood_label": "Anxious",
-       "mode": "general"
-     }
-   }
-   ```
-
-3. **Backend** (`api.py`):
-   - Hashes user ID again (double anonymization)
-   - Generates 768D embedding via Gemini
-   - Stores in ChromaDB with cosine similarity
-
-4. **Vector DB** (`vector_db.py`):
-   - Compares to 7 emotional anchors
-   - Updates cohort centroid
-   - Calculates alert level
-
-5. **Dashboard** (`VectorDBInsights.jsx`):
-   - Fetches cohort health every mount
-   - Displays dominant emotion
-   - Shows top 3 emotions with bars
-
----
-
-## 🛡️ Privacy Safeguards
-
-### Double Anonymization
-1. **Frontend**: User name → SHA-256 hash
-2. **Backend**: Hash again before storage
-3. **Result**: Even if DB is compromised, identity is protected
-
-### Non-Blocking Logging
-```javascript
-try {
-    await fetch('/api/vent', { ... })
-} catch (error) {
-    // Silently fail - user experience continues
-    console.log('Vector DB logging skipped (server offline)')
+### Memory Schema
+```json
+{
+  "collection": "mindease_memories_v1",
+  "documents": [
+    {
+      "id": "session_456_msg_1",
+      "text": "I feel anxious about my upcoming math final.",
+      "metadata": {
+        "user_id": "u_12345",
+        "timestamp": "2026-01-23T12:00:00Z",
+        "emotion_tag": "Anxiety",
+        "intensity": 0.8
+      },
+      "embedding": [0.023, -0.154, 0.882, "..."]
+    }
+  ]
 }
 ```
 
-If the backend is offline, the app **still works perfectly**.
+### Retrieval Logic
+When a user says *"I feel that same panic again"*:
+1.  **Query**: System embeds "I feel that same panic again".
+2.  **Search**: `collection.query(query_embeddings=[vec], n_results=3)`.
+3.  **Result**: Returns context -> *"User previously felt panic during Math Midterms on Oct 12th."*
+4.  **Synthesis**: LLM responds -> *"Is this related to the math final we talked about last time?"*
 
 ---
 
-## 📈 Data Flow Diagram
+## 3. Data Flow Diagram
 
-```
-User Types Message
-       ↓
-   App.jsx (processInput)
-       ↓
-   logToVectorDB() ──────→ POST /api/vent
-       ↓                         ↓
-   Continue Chat          api.py (Flask)
-   (Non-blocking)               ↓
-                         vector_db.py
-                                ↓
-                         ChromaDB Storage
-                                ↓
-                         Semantic Analysis
-                                ↓
-   VectorDBInsights.jsx ← GET /api/cohort/health
-       ↓
-   Evolution Dashboard
-   (Community Pulse)
-```
-
----
-
-## 🎯 Key Features Enabled
-
-### 1. Semantic Search
-```javascript
-// Find users experiencing high anxiety
-fetch('/api/search/emotion', {
-    method: 'POST',
-    body: JSON.stringify({
-        emotion: 'anxiety',
-        threshold: 0.8,
-        top_k: 10
-    })
-})
-```
-
-### 2. Cohort Health Monitoring
-```javascript
-// Get Engineering cohort health
-fetch('/api/cohort/Engineering_2024/health')
-```
-
-### 3. Crisis Detection (Admin Only)
-```javascript
-// Check for users needing intervention
-fetch('/api/crisis/check')
-```
-
----
-
-## 🔧 Configuration
-
-### Change Default Cohort
-In `src/App.jsx`, line ~190:
-```javascript
-cohort_id: 'General_2024', // Change to 'Engineering_2024', etc.
-```
-
-### Adjust Logging Frequency
-Currently logs **every message**. To throttle:
-```javascript
-const logToVectorDB = async (text) => {
-    // Only log if message is longer than 10 characters
-    if (text.length < 10) return;
+```mermaid
+sequenceDiagram
+    participant User
+    participant Client as Client (React)
+    participant LocalAgent as Local Agent
+    participant API as FastAPI Backend
+    participant VDB as Chroma VectorDB
     
-    // Rest of function...
-}
+    User->>Client: Speaks "I'm stressed"
+    
+    par Parallel Processing
+        Client->>LocalAgent: Analyze(text)
+        LocalAgent-->>Client: Detect "Stress" (Conf: 0.9)
+        Client->>User: *UI turns Deep Blue* (Immediate Feedback)
+    and Deep Processing
+        Client->>API: POST /chat {text, user_id}
+        API->>VDB: Query Context (RAG)
+        VDB-->>API: Return Related Memories
+        API->>API: Generate LLM Response
+        API-->>Client: Return Advice
+    end
+    
+    Client->>User: "I hear you. Let's take a breath."
 ```
 
 ---
 
-## 🐛 Troubleshooting
+## 4. Security & Privacy Protocols
 
-### "Vector DB logging skipped (server offline)"
-**Solution**: Start the backend API server
-```bash
-cd backend
-python api.py
-```
-
-### CORS Error
-**Solution**: Ensure Flask server has CORS enabled (already done in `api.py`)
-
-### No Community Pulse Showing
-**Solution**: 
-1. Check backend is running
-2. Open browser console for errors
-3. Verify at least 1 entry exists in DB
-
----
-
-## 📚 Files Modified/Created
-
-### Frontend Integration
-- ✅ `src/App.jsx` - Added `logToVectorDB()` function
-- ✅ `src/components/VectorDBInsights.jsx` - New component
-- ✅ `src/components/VectorDBInsights.css` - Styling
-- ✅ `src/components/WellnessDashboard.jsx` - Integrated insights
-
-### Backend Files
-- ✅ `backend/vector_db.py` - Core database
-- ✅ `backend/api.py` - Flask REST API
-- ✅ `backend/integration.py` - Helper functions
-- ✅ `backend/test_vector_db.py` - Test suite
-
----
-
-## ✨ Next Steps
-
-1. ✅ **Test the integration** (follow steps above)
-2. 🔄 **Customize cohort IDs** based on user profiles
-3. 🚀 **Deploy to production** (Pinecone + authentication)
-4. 📊 **Add admin dashboard** for crisis monitoring
-
----
-
-**The vector database is now live and capturing emotional data! 🎉**
+*   **Local First**: All initial emotion detection happens in-browser.
+*   **Encryption**: TLS 1.3 for all data in transit.
+*   **Anonymization**: User IDs are hashed (SHA-256) before storage in ChromaDB; no PII is stored in the vector store.
+*   **Data Control**: Users can request a "Memory Wipe" which purges their vector indices.

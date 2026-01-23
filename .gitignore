@@ -1,55 +1,62 @@
-# Dependencies
-node_modules/
-backend/__pycache__/
-backend/*.pyc
-backend/.pytest_cache/
-backend/venv/
-backend/env/
-
-# Environment variables
-.env
-.env.local
-backend/.env
-backend/.env.local
-
-# Build outputs
-dist/
-build/
+# --- Logs & Runtime ---
+logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+.pnpm-debug.log*
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS
+# --- System Files ---
 .DS_Store
 Thumbs.db
-desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
 
-# Vector Database Storage
-backend/mindease_chromadb/
-backend/test_chromadb/
-*.sqlite3
-*.db
+# --- Dependencies ---
+node_modules/
+dist/
+build/
+jspm_packages/
+.web_modules/
 
-# Python
+# --- Environment Variables (CRITIAL SECURITY) ---
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+*.env.*
+
+# --- Python / Backend ---
+__pycache__/
 *.py[cod]
 *$py.class
-*.so
-.Python
-pip-log.txt
-pip-delete-this-directory.txt
-
-# Testing
-coverage/
-.coverage
+venv/
+env/
+.venv/
 .pytest_cache/
+.coverage
 htmlcov/
 
-# Temporary files
-*.tmp
-*.temp
+# --- Vector Database Storage ---
+chroma_db/
+backend/chroma_db/
+*.sqlite3
+*.pkl
+
+# --- Vite / Framework Builds ---
+.next
+out
+.nuxt
 .cache/
+.parcel-cache
+coverage/
+.temp/
+
+# --- Optional Local Overrides ---
+user_overrides.json
+secrets.json

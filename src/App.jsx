@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { getAgentResponse, mockAnalyzeUniversal } from './utils/EmotionalAgent';
 import WellnessBox from './components/WellnessBox';
 import WellnessDashboard from './components/WellnessDashboard';
 import VoiceMode from './components/VoiceMode';
@@ -316,9 +317,40 @@ const App = () => {
             addAiMessage(responseText);
         } catch (error) {
             console.error("Local API Error:", error);
-            // Fallback for demo if backend isn't running yet
-            const demoRes = "I'm here (Local Mode). Catching keywords: exam, stress, panic. Try mentioning them!";
-            setTimeout(() => addAiMessage(demoRes), 600);
+            // Fallback: Use Robust Rule-Based Agent
+            try {
+                // 1. Analyze text to get emotion
+                const predictedEmotion = mockAnalyzeUniversal(text);
+
+                // 2. Create synthetic input agents
+                // Treat text input as "voice" transcript for now
+                const mockVoiceAgent = {
+                    predicted_emotion: predictedEmotion,
+                    confidence_score: 0.85 // High confidence for text keywords
+                };
+
+                const mockFacialAgent = {
+                    predicted_emotion: predictedEmotion, // Assume face matches text for now
+                    confidence_score: 0.70
+                };
+
+                // 3. Get Safe Response
+                const agentResponse = getAgentResponse({
+                    facial_agent: mockFacialAgent,
+                    voice_agent: mockVoiceAgent,
+                    context: {
+                        history: messages.slice(-5) // Pass recent history if needed
+                    }
+                });
+
+                // 4. Display Response
+                setTimeout(() => addAiMessage(agentResponse.bot_response_text), 600);
+
+            } catch (fallbackError) {
+                console.error("Agent Fallback Failed:", fallbackError);
+                const demoRes = "I'm here. I'm listening.";
+                setTimeout(() => addAiMessage(demoRes), 600);
+            }
         }
     };
 
@@ -585,6 +617,7 @@ const App = () => {
             {isDashboardOpen && (
                 <WellnessDashboard
                     onClose={() => setIsDashboardOpen(false)}
+                    userName={userName}
                     actionLog={actionLog}
                     wellnessUsage={wellnessUsage}
                     realityChecks={realityChecks}

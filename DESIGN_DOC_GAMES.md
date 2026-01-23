@@ -1,68 +1,77 @@
-# MindEase: 10 Interactive Wellness Games Design
+# Design Evolution: From Game to Intelligent Agent
 
-## Global Design Language
-- **Theme**: "Cosmic Calm" (Deep Navy, Starlight, Soft Purple).
-- **Core Mechanic**: Zero-pressure interaction. No scores. No timers.
-- **Feedback**: Instant, fluid, soft glow, micro-haptics (visual).
+> **Status**: Living Design Document  
+> **Evolution Phase**: MVP → **Agentic System** (Current)
 
 ---
 
-## 1. Mood Constellation
-*   **UX Flow**: User sees a dark sky with faint stars -> Taps stars that resonate -> Stars glow and connect with soft lines -> After visual is done, AI reflects.
-*   **UI Layout**: Full-screen canvas. Bottom prompt: "Tap the stars."
-*   **Animation**: Stars fade in. Lines draw slowly (SVG stroke-dashoffset).
-*   **Copy**: "Every star is a feeling. Connect them."
+## 1. The Pivot: Design Evolution
 
-## 2. Breath Ripple
-*   **UX Flow**: Visual instruction "Hold to Inhale" inside a circle. User holds -> Circle expands. User releases -> Circle contracts "Exhale".
-*   **UI Layout**: Central glowing orb. Ripple rings emanating outward.
-*   **Animation**: Scale transform with ease-in-out. Opacity fade for ripples.
-*   **Copy**: "Hold to breathe in... Release to graze out."
+MindEase began as a concept for **Brain Training Games**. The original hypothesis was that gamified cognitive challenges would reduce anxiety via distraction. However, research and user feedback indicated a need for *processing* over *distracting*.
 
-## 3. One-Word Orbit
-*   **UX Flow**: Input field "One word...". User types -> Word floats into a 3D orbit around a central "planet" or core.
-*   **UI Layout**: Center core (User). Words orbiting at different speeds/distances.
-*   **Animation**: CSS 3D transforms rotating endlessly.
-*   **Copy**: "What are you carrying? Put it in orbit."
+| Feature | Original MVP (Game Focus) | Current Architecture (Agentic System) |
+| :--- | :--- | :--- |
+| **Core Loop** | Play Game -> Get Score -> Feel Better? | Speak/Type -> Agent Analysis -> Semantic Validation |
+| **Interaction** | Tap / Swipe | Voice / Natural Language |
+| **Goal** | High Score / Distraction | Emotional Regulation / Insight |
+| **Tech** | Canvas API / Simple JS | Vector DB, LLMs, Sentiment Analysis |
 
-## 4. Thought Drop (Refined)
-*   **UX Flow**: User types a worry -> Card appears -> User drags card into a "Black Hole/Void" at the bottom -> Card sucks in and dissolves.
-*   **UI Layout**: Top input. Draggable card in center. Glowing gradient void at bottom.
-*   **Animation**: Card follows cursor. On release near void: scale down + rotate + fade out (suck effect).
-*   **Copy**: "Drag it to the void. Let it go."
+---
 
-## 5. Safe Place Builder
-*   **UX Flow**: Toggle bar at bottom (Sound, Light, Sky). User taps -> Background cross-fades.
-*   **UI Layout**: Immersive background taking 100%. Minimal controls overlaid at bottom.
-*   **Animation**: Smooth opacity transitions. Parallax clouds/stars.
-*   **Copy**: "Build a space where you are safe."
+## 2. UX Philosophy: "The Digital Mirror"
 
-## 6. Emotion Slider
-*   **UX Flow**: Simple slider. User drags. Background color changes from Red (Heavy) to Blue/Teal (Light/Calm).
-*   **UI Layout**: Vertical or Horizontal slider. Full screen background color.
-*   **Animation**: Real-time HSL color interpolation.
-*   **Copy**: "How heavy is the weight right now?"
+Our design philosophy is based on the concept of a **Digital Mirror**—reflecting the user's state back to them with clarity and kindness to promote self-awareness.
 
-## 7. Unfinished Sentence
-*   **UX Flow**: Card shows "I am..." -> User types.
-*   **UI Layout**: Minimalist typography. Center focus.
-*   **Animation**: Text fades in. Blinking cursor.
-*   **Copy**: "No thinking. Just finishing."
+### Core Pillars
+1.  **Zero Friction**: Mental distress makes complex UIs impossible to use. Our "One Tap to Speak" interface removes cognitive load.
+2.  **Radical Validation**: The system always validates the emotion before offering a solution (e.g., *"That sounds hard"* before *"Try this puzzle"*).
+3.  **Invisible Complexity**: Terms like "Vector Embeddings" or "RAG" are hidden. To the user, it just feels like *being heard*.
+4.  **Calm Technology**: No red notification badges. No spammy engagement loops. The app waits for *you*.
 
-## 8. Body Map Touch
-*   **UX Flow**: Outline of body. User taps head, chest, etc. -> Glowing orb appears there.
-*   **UI Layout**: SVG Body outline.
-*   **Animation**: Pulse animation on tap locations.
-*   **Copy**: "Where does the tension live?"
+---
 
-## 9. Yes / Not Yet
-*   **UX Flow**: Two giant cards. User taps one. No wrong answer.
-*   **UI Layout**: Split screen or two large buttons.
-*   **Animation**: Hover scale. On tap, the other fades away.
-*   **Copy**: "Are you ready to forgive yourself today?"
+## 3. Gamification Logic (Redefined)
 
-## 10. Night Sky Journal
-*   **UX Flow**: User types text -> Hits send -> Text turns into a star. Hovering star reveals text.
-*   **UI Layout**: Infinite sky.
-*   **Animation**: Text shrinks into a dot (star) and floats up.
-*   **Copy**: "Cast your thoughts into the sky."
+We have not abandoned gamification; we have integrated it into the **Healing Journey**.
+
+### The "Resilience" Mechanics
+Instead of points for high scores, users earn **Resilience Metrics** for positive behaviors:
+
+*   **Consistency**: Logging mood for 3 days in a row.
+*   **Regulation**: completing a de-escalation breathing exercise (monitored by input cadence).
+*   **Reflection**: Journaling during a high-stress moment.
+
+### Engagement Strategy
+1.  **Trigger**: User feels negative emotion (Stress/Anxiety).
+2.  **Action**: User opens MindEase -> "Venting Mode".
+3.  **Reward**: Immediate visual harmony (colors align with mood) + Validation.
+4.  **Investment**: User's emotional baseline is tracked, creating a personal "Wellness Graph" over time.
+
+---
+
+## 4. User Mental Wellness Engagement Strategy
+
+We employ a **"Compassionate AI"** feedback loop:
+
+*   **Detection**: Identify the user's current vector state (e.g., close to "Burnout").
+*   **Intervention**: Proactively offer a specific micro-habit (e.g., "Box Breathing") matched to that state.
+*   **Retention**: Gently nudge users *only* when their patterns suggest a dip in mood, rather than daily spam.
+
+---
+
+## 5. Visual Language & Aesthetics
+
+*   **Color Palette**: Deep Midnight Blues (Calmness) punctuated by energetic Neon Gradients (Neural Activity).
+*   **Typography**: Inter / Outfit (Modern, clean, highly readable).
+*   **Motion**: Slow, breathing animations (Pulse effects) to subconsciously regulate user heart rate.
+
+---
+
+## 6. Historical Archive (Deprecated)
+
+*Legacy concepts preserved for architectural history:*
+*   *Memory Match Game* (Retired v1.0)
+*   *Speed Math for Focus* (Retired v1.0)
+*   *Reaction Time Test* (Moved to "Diagnostics" module)
+
+*This evolution marks our definitive transition from a "Distraction Tool" to a "Resilience Platform".*

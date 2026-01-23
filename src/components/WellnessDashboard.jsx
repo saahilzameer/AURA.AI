@@ -1,32 +1,7 @@
 import React, { useMemo } from 'react';
 import VectorDBInsights from './VectorDBInsights';
 
-const WellnessDashboard = ({ onClose, actionLog, wellnessUsage, realityChecks }) => {
-    // Calculate agent insight based on patterns
-    const agentInsight = useMemo(() => {
-        const total = Object.values(wellnessUsage).reduce((a, b) => a + b, 0);
-        const breathingCount = wellnessUsage.breathing || 0;
-        const groundingCount = wellnessUsage.grounding || 0;
-
-        if (total === 0) {
-            return "Your assistant is observing how you respond to different supports. Take your time.";
-        }
-
-        if (breathingCount > groundingCount && breathingCount > 2) {
-            return "The assistant noticed that short physical breaths are your strongest bridge to calm.";
-        }
-
-        if (groundingCount > 2) {
-            return "You seem to respond best to grounding your senses before moving into planning.";
-        }
-
-        if (actionLog.length > 5) {
-            return "Gentle momentum is building. Each small movement matters.";
-        }
-
-        return "I see the effort you're putting in. We'll keep things manageable.";
-    }, [actionLog, wellnessUsage]);
-
+const WellnessDashboard = ({ onClose, userName, actionLog, wellnessUsage, realityChecks }) => {
     // Calculate Evolution Score (0-100)
     const evolutionStats = useMemo(() => {
         const totalActions = actionLog.length;
@@ -50,6 +25,31 @@ const WellnessDashboard = ({ onClose, actionLog, wellnessUsage, realityChecks })
         };
     }, [actionLog, wellnessUsage, realityChecks]);
 
+    const exportEvolutionHistory = () => {
+        const data = {
+            userName: userName || 'AURA User',
+            exportDate: new Date().toISOString(),
+            evolutionScore: evolutionStats.score,
+            summary: {
+                totalWellnessRituals: evolutionStats.totalWellness,
+                totalMoodLogEntries: actionLog.filter(a => a.type === 'mood').length,
+                totalRealityChecks: realityChecks.length
+            },
+            wellnessUsage,
+            actionLog,
+            realityChecks
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `aura_evolution_history_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    };
+
     const recentActions = actionLog.slice(-10).reverse();
 
     return (
@@ -69,12 +69,6 @@ const WellnessDashboard = ({ onClose, actionLog, wellnessUsage, realityChecks })
                     <section className="evolution-hero">
                         <div className="wellness-orbit-container">
                             <svg className="wellness-orbit-svg" width="200" height="200" viewBox="0 0 200 200">
-                                <defs>
-                                    <linearGradient id="orbitGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stopColor="#a855f7" />
-                                        <stop offset="100%" stopColor="#3b82f6" />
-                                    </linearGradient>
-                                </defs>
                                 <circle className="orbit-bg" cx="100" cy="100" r="90" />
                                 <circle
                                     className="orbit-progress"
@@ -112,6 +106,12 @@ const WellnessDashboard = ({ onClose, actionLog, wellnessUsage, realityChecks })
                         </div>
                     </section>
 
+                    {/* Evolution Export Button */}
+                    <button className="export-evolution-btn" onClick={exportEvolutionHistory}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        <span>Export Evolution History</span>
+                    </button>
+
                     {/* Action Timeline */}
                     <section className="dashboard-section">
                         <h3 className="section-title">Momentum Stream</h3>
@@ -132,14 +132,6 @@ const WellnessDashboard = ({ onClose, actionLog, wellnessUsage, realityChecks })
                                 ))}
                             </div>
                         )}
-                    </section>
-
-                    {/* Agent Insight Card */}
-                    <section className="dashboard-insight">
-                        <div className="insight-content">
-                            <span className="insight-badge">GEMINI OBSERVATION</span>
-                            <p className="insight-text">"{agentInsight}"</p>
-                        </div>
                     </section>
 
                     {/* Vector DB Community Insights */}

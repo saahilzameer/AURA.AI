@@ -4,7 +4,7 @@ import './FaceScanLive.css';
 // Ensure faceapi is available from window after CDN load
 const faceapi = window.faceapi;
 
-const FaceScanLive = ({ onClose, isIntegrated = false }) => {
+const FaceScanLive = ({ onClose, isIntegrated = false, onFaceUpdate }) => {
     // --- State ---
     const [initializing, setInitializing] = useState(true);
     const [permissionGranted, setPermissionGranted] = useState(false);
@@ -37,11 +37,12 @@ const FaceScanLive = ({ onClose, isIntegrated = false }) => {
                 const MODEL_URL = 'https://justadudewhohacks.github.io/face-api.js/models';
 
                 setStatusMessage("Loading Neural Networks...");
-                await Promise.all([
-                    faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
-                    faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-                    faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)
-                ]);
+                const loadPromises = [];
+                if (!faceapi.nets.ssdMobilenetv1.isLoaded) loadPromises.push(faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL));
+                if (!faceapi.nets.faceLandmark68Net.isLoaded) loadPromises.push(faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL));
+                if (!faceapi.nets.faceExpressionNet.isLoaded) loadPromises.push(faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL));
+
+                await Promise.all(loadPromises);
 
                 setModelsLoaded(true);
                 setInitializing(false);
@@ -167,10 +168,16 @@ const FaceScanLive = ({ onClose, isIntegrated = false }) => {
         const sorted = [...smoothedEmotions].sort((a, b) => b.score - a.score);
         const top = sorted[0];
 
-        // Accuracy Logic: Bias against "Neutral" if it's too dominant but others are rising
-        // This makes the UI more "alive" and responsive to subtle changes
         setDominantEmotion(top);
         setRawEmotions(smoothedEmotions);
+
+        if (onFaceUpdate) {
+            onFaceUpdate({
+                predicted_emotion: top.label,
+                confidence_score: top.score,
+                raw_data: smoothedEmotions
+            });
+        }
     };
 
     // --- Render Helpers ---

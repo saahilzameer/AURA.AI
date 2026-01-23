@@ -1,156 +1,60 @@
-# 🚀 Create Your MindEase Repository on GitHub
+# Repository Creation Standard Operating Procedure (SOP)
 
-## Quick Steps to Create a New Repository
-
-### Step 1: Go to GitHub
-Open your browser and navigate to:
-**https://github.com/new**
-
-### Step 2: Fill in Repository Details
-
-**Repository name:** `mindease`
-
-**Description:** 
-```
-AI-powered student wellness companion with semantic emotional analysis and vector database integration
-```
-
-**Visibility:** 
-- ✅ **Public** (recommended for portfolio)
-- OR Private (if you prefer)
-
-**Important:**
-- ❌ **DO NOT** check "Add a README file"
-- ❌ **DO NOT** check "Add .gitignore"
-- ❌ **DO NOT** choose a license yet
-
-We already have these files locally!
-
-### Step 3: Click "Create repository"
+**Objective**: To standardize the creation of professional-grade GitHub repositories for AURA .AI & MindEase projects.
 
 ---
 
-## Step 4: Connect Your Local Repository
+## 1. Governance & Naming
+*   **Scope**: All repositories under `saahilzameer` or organization.
+*   **Naming Convention**: `Product-Name` or `Product-Component`.
+    *   ✅ `MindEase-Core`
+    *   ✅ `MindEase-VectorService`
+    *   ❌ `mindease_test`
+    *   ❌ `app_v2`
 
-After creating the repository, GitHub will show you commands. Use these:
+## 2. Initialization Checklist
+
+When acting as repository administrator, ensure the following settings are applied immediately:
+
+- [x] **Visibility**: Set to **Public** for Open Source components, **Private** for Proprietary/Stealth features.
+- [x] **README.md**: Initialize with the standard Project Overview template.
+- [x] **.gitignore**: Select the robust `Node` + `Python` combo template (Use the project's standard `.gitignore`).
+- [x] **License**: default to **MIT License** to encourage open-source contribution.
+- [x] **Security**: Enable "Dependabot alerts" and "Secret scanning".
+
+## 3. Initial Push Workflow
 
 ```bash
-# Add the new remote (replace YOUR_USERNAME with your actual GitHub username)
-git remote add origin https://github.com/YOUR_USERNAME/mindease.git
+# 1. Initialize local folder as git repo
+git init
 
-# Push your code
+# 2. Add remote origin (Use correct URL)
+git remote add origin https://github.com/saahilzameer/MindEase-AI.git
+
+# 3. Pull / Main sync
+git pull origin main --allow-unrelated-histories
+
+# 4. Stage and Limit
+git add .
+git commit -m "chore: initial project scaffold and configuration"
+
+# 5. Push to Main
 git push -u origin main
 ```
 
-**Based on your current login, your username appears to be: `saahilzameer`**
+## 4. Post-Creation Configuration
 
-So your commands would be:
-```bash
-git remote add origin https://github.com/saahilzameer/mindease.git
-git push -u origin main
-```
-
----
-
-## 🔐 If You Get Authentication Error
-
-### Option 1: Use Personal Access Token (Recommended)
-
-1. Go to: https://github.com/settings/tokens
-2. Click "Generate new token" → "Generate new token (classic)"
-3. Name: `MindEase Development`
-4. Expiration: 90 days (or your preference)
-5. Select scopes:
-   - ✅ `repo` (Full control of private repositories)
-6. Click "Generate token"
-7. **Copy the token immediately** (you won't see it again!)
-
-When pushing, use:
-```bash
-git push -u origin main
-```
-
-When prompted for password, paste your **token** (not your GitHub password).
-
-### Option 2: Use SSH (Alternative)
-
-1. Generate SSH key:
-```bash
-ssh-keygen -t ed25519 -C "your_email@example.com"
-```
-
-2. Add to GitHub: https://github.com/settings/keys
-
-3. Change remote to SSH:
-```bash
-git remote set-url origin git@github.com:saahilzameer/mindease.git
-git push -u origin main
-```
+1.  **Branch Protection Rules** (Settings -> Branches):
+    *   Apply to `main`.
+    *   [x] Require pull request reviews before merging.
+    *   [x] Require status checks to pass before merging.
+2.  **Repo Metadata**:
+    *   **Description**: "AI-Powered Wellness Platform with Vector Memory & Agentic UI."
+    *   **Topics**: `ai`, `mental-health`, `react`, `vector-db`, `chromadb`, `gemini-api`.
+    *   **Website**: Link to the production or preview URL.
+3.  **Issues**:
+    *   Enable **Discussions** if community engagement is expected.
 
 ---
 
-## ✅ Verify Success
-
-After pushing, visit:
-```
-https://github.com/saahilzameer/mindease
-```
-
-You should see:
-- ✅ Your README.md displayed
-- ✅ All your files and folders
-- ✅ 3 commits in history
-- ✅ Green "Code" button
-
----
-
-## 🎯 What Will Be Pushed
-
-**3 Commits:**
-1. Initial commit: MindEase AI Wellness Platform with Vector DB Integration
-2. Add GitHub setup documentation and finalize vector DB integration
-3. (Any additional changes)
-
-**Key Files:**
-- Frontend: React app with Gemini AI integration
-- Backend: Vector database (ChromaDB) with Flask API
-- Documentation: README, INTEGRATION, SETUP guides
-- Tests: Comprehensive test suite
-
-**Protected (Not Pushed):**
-- ❌ `.env` (your API keys are safe!)
-- ❌ `node_modules/`
-- ❌ `backend/mindease_chromadb/`
-
----
-
-## 🆘 Troubleshooting
-
-### "Repository already exists"
-If you already created it, just add the remote:
-```bash
-git remote add origin https://github.com/saahilzameer/mindease.git
-git push -u origin main
-```
-
-### "Permission denied"
-You need to authenticate. Use Personal Access Token (see above).
-
-### "Updates were rejected"
-If the remote has changes:
-```bash
-git pull origin main --rebase
-git push -u origin main
-```
-
----
-
-## 📞 Need Help?
-
-1. Check if remote is set: `git remote -v`
-2. Check your commits: `git log --oneline`
-3. Check what will be pushed: `git status`
-
----
-
-**Ready to create your repository! Follow the steps above.** 🚀
+*This document ensures all AURA .AI repositories maintain a "Fortune 500" standard of quality and professionalism from Day 1.*

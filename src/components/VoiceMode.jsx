@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import RecoveryMode from './RecoveryMode';
 import { getAgentResponse, mockAnalyzeUniversal } from '../utils/EmotionalAgent';
+import FaceScanLive from './FaceScanLive';
 
 const VoiceMode = ({ isOpen, onClose, systemPrompt, activeMode, allModes, onSelectMode, currentMoodState }) => {
     // Session State
@@ -22,6 +23,7 @@ const VoiceMode = ({ isOpen, onClose, systemPrompt, activeMode, allModes, onSele
     const [debugLogs, setDebugLogs] = useState([]);
     const [isRecoveryActive, setIsRecoveryActive] = useState(false);
     const [lastFailedAction, setLastFailedAction] = useState(null);
+    const [currentFaceData, setCurrentFaceData] = useState(null); // Real-time face data
 
     // Refs
     const recognitionRef = useRef(null);
@@ -268,26 +270,29 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
         //  NEW: Agentic Multimodal Fusion Logic
         // ---------------------------------------------------------
 
-        // 1. Perception Layer (Simulated via Universal Mock)
-        const perceivedEmotion = mockAnalyzeUniversal(text);
-
-        const simulatedFacial = {
-            predicted_emotion: perceivedEmotion,
-            confidence_score: 0.85,
-            key_features: ["micro_expression_match"]
+        // 1. Perception Layer
+        // Voice Agent (simulated prosody from text + Speech API confidence if available)
+        const voiceAgentData = {
+            emotion: mockAnalyzeUniversal(text), // "Rough" estimate from text
+            intensity: 0.5, // Default, could be derived from volume if we had it
+            text_content: text,
+            confidence: 0.85
         };
 
-        const simulatedVoice = {
-            predicted_emotion: perceivedEmotion,
-            confidence_score: 0.80,
-            key_features: ["tone_match"]
+        // Vision Agent (Real-time data or fallback)
+        const facialAgentData = currentFaceData ? {
+            predicted_emotion: currentFaceData.predicted_emotion,
+            confidence_score: currentFaceData.confidence_score
+        } : {
+            predicted_emotion: 'Neutral',
+            confidence_score: 0
         };
 
         // 2. Run Fusion Engine
         const agentOutput = getAgentResponse({
-            facial_agent: simulatedFacial,
-            voice_agent: simulatedVoice,
-            context: { previous_emotions: [] }, // TODO: Store history
+            facial_agent: facialAgentData,
+            voice_agent: voiceAgentData,
+            context: { previous_emotions: [] },
             user_text: text
         });
 
@@ -496,6 +501,13 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
                             <div className={`pulse-circle ${isSpeaking ? 'speaking' : ''} ${isListening ? 'listening' : ''}`}>
                                 <div className="inner-glow"></div>
                             </div>
+                            {/* Multimodal Camera Feed */}
+                            <div className="mini-face-feed" style={{ marginTop: '20px', width: '200px', margin: '20px auto', borderRadius: '12px', overflow: 'hidden', border: '2px solid rgba(255,255,255,0.1)' }}>
+                                <FaceScanLive
+                                    isIntegrated={true}
+                                    onFaceUpdate={(data) => setCurrentFaceData(data)}
+                                />
+                            </div>
                         </div>
 
                         {/* TRANSCRIPT (Minimal & Subtle) */}
@@ -506,6 +518,11 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
                             <div className="transcript-display">
                                 {transcript && <p className="line-user">{transcript}</p>}
                                 {lastAiResponse && <p className="line-ai">{lastAiResponse.substring(0, 150)}{lastAiResponse.length > 150 ? '...' : ''}</p>}
+                                {lastAiResponse && debugLogs[0] && debugLogs[0].includes('[Agent Explanation]') && (
+                                    <p style={{ fontSize: '0.8rem', color: '#a78bfa', marginTop: '0.5rem', fontStyle: 'italic' }}>
+                                        {debugLogs[0].replace(/.*\[Agent Explanation\]:/, '🧠 Reasoning:')}
+                                    </p>
+                                )}
                             </div>
                         </div>
 
