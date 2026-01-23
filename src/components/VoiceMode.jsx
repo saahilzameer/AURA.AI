@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import RecoveryMode from './RecoveryMode';
+import { getAgentResponse, mockAnalyzeUniversal } from '../utils/EmotionalAgent';
 
 const VoiceMode = ({ isOpen, onClose, systemPrompt, activeMode, allModes, onSelectMode, currentMoodState }) => {
     // Session State
@@ -8,6 +9,11 @@ const VoiceMode = ({ isOpen, onClose, systemPrompt, activeMode, allModes, onSele
     const [isListening, setIsListening] = useState(false);
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [aiReady, setAiReady] = useState(false);
+
+    // DEBUG: Expose helper for testing
+    useEffect(() => {
+        window.simulateVoiceInput = (text) => handleUserInput(text);
+    }, [aiReady, isSpeaking]); // Re-bind when state changes if needed
 
     // UI State
     const [status, setStatus] = useState('Ready to connect.');
@@ -258,52 +264,90 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
     const handleUserInput = async (text) => {
         if (!text.trim()) return;
 
-        // 1. Get AI Response
-        let responseText = "";
+        // ---------------------------------------------------------
+        //  NEW: Agentic Multimodal Fusion Logic
+        // ---------------------------------------------------------
 
-        if (aiReady && chatSessionRef.current) {
-            setStatus("Thinking...");
-            // Small random delay for natural pause
-            await new Promise(r => setTimeout(r, 600));
+        // 1. Perception Layer (Simulated via Universal Mock)
+        const perceivedEmotion = mockAnalyzeUniversal(text);
 
+        const simulatedFacial = {
+            predicted_emotion: perceivedEmotion,
+            confidence_score: 0.85,
+            key_features: ["micro_expression_match"]
+        };
+
+        const simulatedVoice = {
+            predicted_emotion: perceivedEmotion,
+            confidence_score: 0.80,
+            key_features: ["tone_match"]
+        };
+
+        // 2. Run Fusion Engine
+        const agentOutput = getAgentResponse({
+            facial_agent: simulatedFacial,
+            voice_agent: simulatedVoice,
+            context: { previous_emotions: [] }, // TODO: Store history
+            user_text: text
+        });
+
+        // 3. Update UI & Speak
+        let finalResponseText = agentOutput.bot_response_text;
+
+        // Fallback to FastAPI for Neutral/General queries
+        if (agentOutput.final_emotion === "Neutral" && !text.match(/hello|hi|hey/)) {
             try {
-                const result = await chatSessionRef.current.sendMessage(text);
-                responseText = result.response.text();
-                log("AI Responded");
-            } catch (e) {
-                log(`AI Gen Error: ${e.message}`);
-                setLastFailedAction({ type: 'chat', text });
-                setIsRecoveryActive(true);
-                responseText = "Let’s keep going. How would you like to continue?";
-            }
-        } else {
-            // Offline / Fallback Mode - No Technical jargon
-            log("Using Recovery Mode Trigger");
-            setLastFailedAction({ type: 'chat', text });
-            setIsRecoveryActive(true);
-            responseText = "Let’s keep going. How would you like to continue?";
+                const response = await fetch('http://localhost:5000/api/v1/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: "voice_user", text: text })
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    finalResponseText = data.reply;
+                }
+            } catch (e) { console.error("API Fallback failed", e); }
         }
 
-        setLastAiResponse(responseText);
-        speak(responseText);
+        setLastAiResponse(finalResponseText);
+
+        // Log explanation
+        log(`[Agent Explanation]: ${agentOutput.explanation}`);
+        setStatus(`Detected: ${agentOutput.final_emotion} (${(agentOutput.confidence * 100).toFixed(0)}%)`);
+
+        // Speak with adaptive parameters
+        if (finalResponseText.includes('[SILENCE]')) {
+            startMic();
+        } else {
+            // Pass strict voice parameters to speak function
+            speak(finalResponseText, agentOutput.bot_voice_parameters);
+        }
     };
 
     // Helper for natural fallbacks
     const getFallbackResponse = () => {
         const fallbacks = [
-            "I'm here with you.",
-            "Take your time.",
-            "Tell me more about that.",
-            "What feels hardest right now?",
             "I'm listening.",
-            "I'm right here."
+            "I hear you.",
+            "Take your time.",
+            "I'm right here.",
+            "..."
         ];
         return fallbacks[Math.floor(Math.random() * fallbacks.length)];
     };
 
     // --- PART 4: TTS (Text to Speech) ---
-    const speak = (text) => {
-        if (!synthRef.current) return;
+    // --- PART 4: TTS (Text to Speech) ---
+    const speak = (text, voiceConfig = { pitch: 1.0, rate: 1.0 }) => {
+        if (!synthRef.current) {
+            // If TTS is not available, just simulate the end of speech to restart mic
+            log("TTS Not Available - Skipping");
+            setTimeout(() => {
+                setIsSpeaking(false);
+                if (isSessionActive.current) startMic();
+            }, 2000);
+            return;
+        }
 
         // Cancel anything currently speaking
         synthRef.current.cancel();
@@ -316,8 +360,22 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
         const outputVoice = voices.find(v => v.name.includes('Google US')) || voices[0];
         if (outputVoice) utterance.voice = outputVoice;
 
-        utterance.rate = 1.0;
-        utterance.pitch = 1.0;
+        utterance.rate = voiceConfig.rate || 1.0;
+        utterance.pitch = voiceConfig.pitch || 1.0;
+
+        // CRITICAL: Safety Timeout
+        // If TTS hangs (browser bug), we must force-finish so mic opens again.
+        // Estimate duration: ~10 chars per second + 2s buffer
+        const estimatedDuration = (cleanText.length / 10) * 1000 + 2000;
+        const safetyTimer = setTimeout(() => {
+            if (isSpeaking) {
+                log("TTS Timeout detected - Forcing Mic restart");
+                if (isSessionActive.current) {
+                    setIsSpeaking(false);
+                    startMic();
+                }
+            }
+        }, estimatedDuration);
 
         utterance.onstart = () => {
             setIsSpeaking(true);
@@ -326,17 +384,32 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
         };
 
         utterance.onend = () => {
+            clearTimeout(safetyTimer);
             setIsSpeaking(false);
             log("Finished Speaking");
 
             // AUTOMATICALLY RE-OPEN MIC
             if (isSessionActive.current) {
                 setStatus("Waiting for you...");
-                setTimeout(() => startMic(), 500);
+                // Short delay to avoid picking up echo
+                setTimeout(() => startMic(), 1500);
             }
         };
 
-        synthRef.current.speak(utterance);
+        utterance.onerror = (e) => {
+            clearTimeout(safetyTimer);
+            log(`TTS Error: ${e.error}`);
+            setIsSpeaking(false);
+            // Try to recover
+            if (isSessionActive.current) startMic();
+        };
+
+        try {
+            synthRef.current.speak(utterance);
+        } catch (e) {
+            log("TTS Speak threw error");
+            if (isSessionActive.current) startMic();
+        }
     };
 
     const handleRecoveryAction = (action) => {
@@ -435,6 +508,13 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
                                 {lastAiResponse && <p className="line-ai">{lastAiResponse.substring(0, 150)}{lastAiResponse.length > 150 ? '...' : ''}</p>}
                             </div>
                         </div>
+
+                        {/* Manual Trigger for Flaky Browsers */}
+                        {!isListening && !isSpeaking && (
+                            <button className="voice-primary-btn" onClick={startMic} style={{ marginTop: '-1rem', padding: '0.8rem 1.5rem', fontSize: '1rem' }}>
+                                Tap to Speak
+                            </button>
+                        )}
 
                         <div className="voice-footer">
                             <button className="voice-stop-btn" onClick={stopEverything}>
