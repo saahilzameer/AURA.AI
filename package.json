@@ -1,15 +1,40 @@
 {
   "name": "aura-ai",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "main": "electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "electron:dev": "electron .",
+    "build:win": "vite build && electron-builder --win",
+    "build:mac": "vite build && electron-builder --mac",
+    "cap:init": "npx @capacitor/cli init AURA.AI com.auraai.app --web-dir dist",
+    "cap:android": "vite build && npx @capacitor/cli add android && npx @capacitor/cli sync android",
+    "cap:ios": "vite build && npx @capacitor/cli add ios && npx @capacitor/cli sync ios"
+  },
+  "build": {
+    "appId": "com.auraai.app",
+    "productName": "AURA.AI",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "public/icon.ico"
+    }
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.1.2",
+    "electron": "^40.0.0",
+    "electron-builder": "^26.4.0",
     "vite": "^7.2.4"
   },
   "dependencies": {
