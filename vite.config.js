@@ -32,7 +32,6 @@ export default defineConfig({
             output: {
                 manualChunks: {
                     react_vendor: ['react', 'react-dom'],
-                    animation_vendor: ['framer-motion'],
                     three_vendor: ['three', '@react-three/fiber', '@react-three/drei'],
                     ai_vendor: ['@google/generative-ai'],
                 },
