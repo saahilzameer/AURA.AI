@@ -108,8 +108,8 @@ const App = () => {
     const [isOfflineListener, setIsOfflineListener] = useState(false);
     const [currentMoodState, setCurrentMoodState] = useState(null);
     const [lastFailedAction, setLastFailedAction] = useState(null);
-    const [userName, setUserName] = useState(() => localStorage.getItem('mindease_user_name') || '');
-    const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('mindease_user_name'));
+    const [userName, setUserName] = useState(() => localStorage.getItem('aura_ai_user_name') || '');
+    const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('aura_ai_user_name'));
     const chatEndRef = useRef(null);
     const chatSessionRef = useRef(null);
 
@@ -122,29 +122,29 @@ const App = () => {
 
     // Tracking state
     const [actionLog, setActionLog] = useState(() => {
-        const saved = localStorage.getItem('mindease_actions');
+        const saved = localStorage.getItem('aura_ai_actions');
         return saved ? JSON.parse(saved) : [];
     });
     const [wellnessUsage, setWellnessUsage] = useState(() => {
-        const saved = localStorage.getItem('mindease_wellness');
+        const saved = localStorage.getItem('aura_ai_wellness');
         return saved ? JSON.parse(saved) : { breathing: 0, grounding: 0, patterns: 0, movement: 0 };
     });
     const [realityChecks, setRealityChecks] = useState(() => {
-        const saved = localStorage.getItem('mindease_reality');
+        const saved = localStorage.getItem('aura_ai_reality');
         return saved ? JSON.parse(saved) : [];
     });
 
     // Save tracking data
     useEffect(() => {
-        localStorage.setItem('mindease_actions', JSON.stringify(actionLog));
+        localStorage.setItem('aura_ai_actions', JSON.stringify(actionLog));
     }, [actionLog]);
 
     useEffect(() => {
-        localStorage.setItem('mindease_wellness', JSON.stringify(wellnessUsage));
+        localStorage.setItem('aura_ai_wellness', JSON.stringify(wellnessUsage));
     }, [wellnessUsage]);
 
     useEffect(() => {
-        localStorage.setItem('mindease_reality', JSON.stringify(realityChecks));
+        localStorage.setItem('aura_ai_reality', JSON.stringify(realityChecks));
     }, [realityChecks]);
 
     const moods = [
@@ -168,13 +168,13 @@ const App = () => {
     }, [messages, isLoggedIn]);
 
     const handleLogin = (name) => {
-        localStorage.setItem('mindease_user_name', name);
+        localStorage.setItem('aura_ai_user_name', name);
         setUserName(name);
         setIsLoggedIn(true);
     };
 
     const handleLogout = () => {
-        localStorage.removeItem('mindease_user_name');
+        localStorage.removeItem('aura_ai_user_name');
         setUserName('');
         setIsLoggedIn(false);
     };
