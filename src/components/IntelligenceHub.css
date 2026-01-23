@@ -1,0 +1,214 @@
+.intelligence-hub-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(20px);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: hubFadeIn 0.3s ease-out;
+}
+
+.intelligence-hub-container {
+    width: 95vw;
+    height: 90vh;
+    background: #0a0a0c;
+    border: 1px solid #333;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 50px rgba(168, 85, 247, 0.2);
+}
+
+.hub-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background: #111;
+    border-bottom: 1px solid #222;
+}
+
+.hub-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.hub-brand h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    color: #fff;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.hub-close {
+    background: none;
+    border: none;
+    color: #666;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.hub-close:hover {
+    color: #fff;
+}
+
+.hub-content-wrapper {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    overflow: hidden;
+}
+
+/* LEFT PANEL: Live Scan */
+.hub-left-panel {
+    border-right: 1px solid #222;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+}
+
+.panel-label {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.7rem;
+    color: #555;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: #0a0a0c;
+    border-bottom: 1px solid #111;
+}
+
+.live-scan-integrated {
+    flex: 1;
+    overflow: hidden;
+}
+
+/* RIGHT PANEL: Details */
+.hub-right-panel {
+    padding: 2rem;
+    overflow-y: auto;
+    background: #0a0a0c;
+}
+
+.intelligence-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.hub-section h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    color: #fff;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #fff, #a855f7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hub-section p {
+    font-size: 0.95rem;
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+.sub-title {
+    font-size: 0.8rem;
+    color: #a855f7;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1.5rem;
+}
+
+.hub-nodes-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.node-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.node-icon {
+    font-size: 1.5rem;
+    background: #111;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid #222;
+}
+
+.node-item strong {
+    display: block;
+    color: #fff;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+}
+
+.node-item p {
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.glass-box-card {
+    background: rgba(168, 85, 247, 0.05);
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    padding: 1.25rem;
+    border-radius: 12px;
+}
+
+.hub-emotions-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.hub-emotions-badges span {
+    background: #111;
+    border: 1px solid #222;
+    padding: 0.4rem 1rem;
+    border-radius: 30px;
+    font-size: 0.8rem;
+    color: #ccc;
+}
+
+@keyframes hubFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 1200px) {
+    .hub-content-wrapper {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+    }
+
+    .hub-left-panel {
+        height: 500px;
+        border-right: none;
+        border-bottom: 1px solid #222;
+    }
+}

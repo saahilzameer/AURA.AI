@@ -1,0 +1,353 @@
+/* Face Scan Live Container */
+.face-scan-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: #050507;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+}
+
+.face-scan-container.integrated {
+    height: 100%;
+    background: transparent;
+}
+
+.face-scan-container.integrated .scan-content {
+    background: transparent;
+}
+
+.scan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background: #0a0a0c;
+    border-bottom: 1px solid #222;
+}
+
+.header-left h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.25rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.live-indicator {
+    font-size: 0.7rem;
+    background: #222;
+    color: #888;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.live-indicator.active {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    animation: pulseScan 2s infinite;
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    color: #666;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.close-btn:hover {
+    color: #fff;
+}
+
+/* Main Content Area */
+.scan-content {
+    flex: 1;
+    display: flex;
+    position: relative;
+}
+
+/* Camera Feed */
+.camera-stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    overflow: hidden;
+}
+
+.video-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    aspect-ratio: 16/9;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+    border: 1px solid #333;
+}
+
+video.face-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scaleX(-1);
+    /* Mirror */
+}
+
+canvas.face-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(-1);
+    /* Mirror canvas too to match video */
+}
+
+/* Overlay UI on Video */
+.video-overlay-data {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 1.5rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.detected-emotion-large {
+    display: flex;
+    flex-direction: column;
+}
+
+.emotion-label-large {
+    font-size: 2.5rem;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.confidence-bar-large {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.c-track {
+    width: 150px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.c-fill {
+    height: 100%;
+    background: #a855f7;
+    transition: width 0.1s linear;
+}
+
+.c-val {
+    font-size: 0.9rem;
+    color: #ddd;
+}
+
+.status-badge {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.85rem;
+    color: #aaa;
+}
+
+.status-badge.detecting {
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.3);
+}
+
+/* Right Sidebar: Analytics */
+.scan-sidebar {
+    width: 320px;
+    background: #0f0f12;
+    border-left: 1px solid #222;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.sidebar-section h3 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #666;
+    margin-bottom: 1rem;
+}
+
+.emotion-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.e-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+}
+
+.e-name {
+    color: #ccc;
+    width: 80px;
+}
+
+.e-bar {
+    flex: 1;
+    height: 6px;
+    background: #222;
+    margin: 0 1rem;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.e-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.2s ease-out;
+}
+
+.e-percent {
+    width: 35px;
+    text-align: right;
+    color: #888;
+    font-size: 0.8rem;
+}
+
+/* Colors for emotions */
+.fill-Happy {
+    background: #fbbf24;
+}
+
+.fill-Sad {
+    background: #60a5fa;
+}
+
+.fill-Angry {
+    background: #f87171;
+}
+
+.fill-Confused {
+    background: #a78bfa;
+}
+
+.fill-Neutral {
+    background: #94a3b8;
+}
+
+.fill-Excited {
+    background: #c084fc;
+}
+
+.privacy-notice {
+    margin-top: auto;
+    font-size: 0.75rem;
+    color: #555;
+    text-align: center;
+    padding-top: 1rem;
+    border-top: 1px solid #222;
+}
+
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    color: #888;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #333;
+    border-top-color: #a855f7;
+    border-radius: 50%;
+    animation: spin 1s infinite linear;
+    margin-bottom: 1rem;
+}
+
+/* Permissions View */
+.permission-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+}
+
+.p-icon {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.5;
+}
+
+.p-btn {
+    background: #a855f7;
+    color: #fff;
+    border: none;
+    padding: 0.8rem 2rem;
+    font-size: 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 1.5rem;
+    font-weight: 500;
+}
+
+.p-btn:hover {
+    background: #9333ea;
+}
+
+@keyframes pulseScan {
+    0% {
+        opacity: 0.5;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.5;
+    }
+}
+
+@keyframes spin {
+    100% {
+        transform: rotate(360deg);
+    }
+}

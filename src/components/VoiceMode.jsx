@@ -251,7 +251,7 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
             }
         }
 
-        const fallback = stateGreeting ? stateGreeting : "Hi. I'm MindEase.\n→ How can I help you today?";
+        const fallback = stateGreeting ? stateGreeting : "Hi. I'm AURA .AI.\n→ How can I help you today?";
         speak(fallback);
     };
 
@@ -380,7 +380,7 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
                 <button className="voice-back-btn" onClick={onClose} aria-label="Go back">
                     <span className="back-icon">←</span>
                 </button>
-                <div className="voice-brand">MindEase</div>
+                <div className="voice-brand">AURA .AI</div>
                 <div className="top-right-space"></div>
             </div>
 
@@ -388,7 +388,7 @@ MANDATORY: End your response with a follow-up question on a new line starting wi
                 {!hasStarted ? (
                     <div className="voice-ready-screen">
                         <div className="agent-ready-header">
-                            <h1 className="agent-ready-title">MindEase Agent is Ready</h1>
+                            <h1 className="agent-ready-title">AURA .AI Agent is Ready</h1>
                             <p className="agent-ready-subtitle">What would you like help with right now?</p>
                         </div>
 

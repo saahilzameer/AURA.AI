@@ -1,0 +1,316 @@
+/* CTA Button in Aura Feature */
+.hero-cta-btn {
+    background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+    color: #fff;
+    border: none;
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.hero-cta-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(168, 85, 247, 0.6);
+    filter: brightness(1.1);
+}
+
+.hero-cta-btn:active {
+    transform: translateY(0);
+}
+
+.aura-feature-container {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    padding: 2rem;
+    background: linear-gradient(to bottom, #0f0f12, #050507);
+    color: #e0e0e0;
+    font-family: 'Inter', sans-serif;
+    animation: fadeIn 0.5s ease-out;
+}
+
+.aura-feature-content {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding-bottom: 4rem;
+}
+
+/* Hero Section */
+.feature-hero {
+    text-align: center;
+    margin-bottom: 4rem;
+    padding: 3rem 0;
+    position: relative;
+}
+
+.feature-hero h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #fff 0%, #a855f7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+.feature-hero p {
+    font-size: 1.25rem;
+    color: #94a3b8;
+    line-height: 1.6;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+/* Agents Grid */
+.agents-section {
+    margin-bottom: 5rem;
+}
+
+.section-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    color: #fff;
+    margin-bottom: 2rem;
+    border-left: 4px solid #a855f7;
+    padding-left: 1rem;
+}
+
+.agents-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.agent-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: transform 0.3s, border-color 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.agent-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(168, 85, 247, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.agent-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+    background: rgba(168, 85, 247, 0.1);
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+
+.agent-card h3 {
+    font-size: 1.25rem;
+    color: #fff;
+    margin-bottom: 1rem;
+}
+
+.agent-card p {
+    color: #94a3b8;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* Fusion Logic */
+.fusion-section {
+    background: rgba(16, 16, 20, 0.5);
+    border-radius: 20px;
+    padding: 3rem;
+    margin-bottom: 5rem;
+    border: 1px solid rgba(168, 85, 247, 0.1);
+}
+
+.fusion-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+}
+
+.fusion-text h3 {
+    font-size: 1.5rem;
+    color: #fff;
+    margin-bottom: 1rem;
+}
+
+.fusion-text ul {
+    list-style: none;
+    padding: 0;
+}
+
+.fusion-text li {
+    margin-bottom: 1rem;
+    padding-left: 1.5rem;
+    position: relative;
+    color: #cbd5e1;
+}
+
+.fusion-text li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: #a855f7;
+}
+
+.fusion-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.visual-circle {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    border: 2px dashed #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    animation: spin 20s linear infinite;
+}
+
+.visual-inner {
+    width: 140px;
+    height: 140px;
+    background: radial-gradient(circle, #a855f7 0%, transparent 70%);
+    border-radius: 50%;
+    opacity: 0.5;
+    animation: pulse 3s infinite ease-in-out;
+}
+
+/* Emotions Grid */
+.emotions-section {
+    margin-bottom: 5rem;
+}
+
+.emotions-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.emotion-badge {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1.5rem 0.5rem;
+    text-align: center;
+    border-radius: 12px;
+    color: #fff;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.emotion-badge:hover {
+    background: #a855f7;
+    border-color: #a855f7;
+    transform: scale(1.05);
+}
+
+/* Explainability */
+.trust-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 5rem;
+}
+
+.trust-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0) 100%);
+    padding: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0 0 16px 16px;
+}
+
+.trust-card h3 {
+    color: #fff;
+    margin-bottom: 1rem;
+}
+
+.trust-card p {
+    color: #94a3b8;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* Impact Footer */
+.feature-footer {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: radial-gradient(circle at center, rgba(168, 85, 247, 0.1) 0%, transparent 60%);
+    border-radius: 20px;
+}
+
+.feature-footer h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.5rem;
+    color: #fff;
+    margin-bottom: 1rem;
+}
+
+.feature-footer p {
+    color: #cbd5e1;
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(0.95);
+        opacity: 0.4;
+    }
+
+    50% {
+        transform: scale(1.05);
+        opacity: 0.6;
+    }
+
+    100% {
+        transform: scale(0.95);
+        opacity: 0.4;
+    }
+}
+
+@media (max-width: 768px) {
+    .fusion-content {
+        grid-template-columns: 1fr;
+    }
+
+    .emotions-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .trust-section {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-hero h1 {
+        font-size: 2.5rem;
+    }
+}

@@ -3,13 +3,16 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import WellnessBox from './components/WellnessBox';
 import WellnessDashboard from './components/WellnessDashboard';
 import VoiceMode from './components/VoiceMode';
+
 import RecoveryMode from './components/RecoveryMode';
+import IntelligenceHub from './components/IntelligenceHub';
+import FaceScanLive from './components/FaceScanLive';
 import Login from './components/Login';
 
 const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
 const model = genAI.getGenerativeModel({
     model: "gemini-2.0-flash",
-    systemInstruction: `You are MindEase, a calm, supportive mental-health companion. Your purpose is to help users manage stress, anxiety, low mood, overthinking, and daily emotional challenges through empathetic conversation, grounding exercises, and practical coping strategies.
+    systemInstruction: `You are AURA .AI, a calm, supportive mental-health companion. Your purpose is to help users manage stress, anxiety, low mood, overthinking, and daily emotional challenges through empathetic conversation, grounding exercises, and practical coping strategies.
 
 CORE RULES:
 1. Always respond with empathy, warmth, and non-judgment.
@@ -42,7 +45,7 @@ Example:
 LANGUAGE: Match English, Hindi, or Telugu.`
 });
 
-const VOICE_SYSTEM_PROMPT = `You are MindEase Assistant, a calm, supportive voice companion for mental-wellness.
+const VOICE_SYSTEM_PROMPT = `You are AURA .AI Assistant, a calm, supportive voice companion for mental-wellness.
 
 RULES:
 1. Empathy first. Validate feelings before offering guidance.
@@ -62,7 +65,7 @@ const AGENT_MODES = {
         title: 'Build Exam Strategy',
         desc: 'Create a calm, realistic study plan.',
         icon: '📖',
-        systemPrompt: `You are the MindEase Strategist. GOAL: Create a study plan. 
+        systemPrompt: `You are the AURA .AI Strategist. GOAL: Create a study plan. 
 FORMAT: End every response with:
 → [Structured question about the exam]?`,
         initialGreeting: "Okay. Let’s slow this down.\n→ Which exam are you preparing for, and when is it?"
@@ -72,7 +75,7 @@ FORMAT: End every response with:
         title: 'Instant Panic Relief',
         desc: 'Feel calmer in the next few minutes.',
         icon: '🌬️',
-        systemPrompt: `You are the MindEase Calmer. GOAL: Panic relief.
+        systemPrompt: `You are the AURA .AI Calmer. GOAL: Panic relief.
 FORMAT: End every response with:
 → [Question about breathing or continuing]?`,
         initialGreeting: "Alright. Stay with me. Let’s slow your breathing together.\n→ Do you want to try a short breathing exercise now?"
@@ -82,7 +85,7 @@ FORMAT: End every response with:
         title: 'Analyze My Brain Dump',
         desc: 'Organize messy thoughts into clarity.',
         icon: '📊',
-        systemPrompt: `You are the MindEase Organizer. GOAL: Organize thoughts.
+        systemPrompt: `You are the AURA .AI Organizer. GOAL: Organize thoughts.
 FORMAT: End every response with:
 → [Question to prompt more sharing]?`,
         initialGreeting: "I'm ready. Take your time.\n→ Go ahead and share everything that’s on your mind."
@@ -94,6 +97,9 @@ const App = () => {
     const [isChatOpen, setIsChatOpen] = useState(false);
     const [isWellnessBoxOpen, setIsWellnessBoxOpen] = useState(false);
     const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+    const [isFeaturesOpen, setIsFeaturesOpen] = useState(false);
+    const [isAgenticDemoOpen, setIsAgenticDemoOpen] = useState(false);
+    const [isFaceScanOpen, setIsFaceScanOpen] = useState(false);
     const [isVoiceMode, setIsVoiceMode] = useState(false);
     const [inputValue, setInputValue] = useState('');
     const [vibe, setVibe] = useState({ label: 'Checking in...', color: '#38bdf8' });
@@ -156,7 +162,7 @@ const App = () => {
 
     useEffect(() => {
         if (isLoggedIn && messages.length === 0) {
-            addAiMessage(`Hey ${userName}. I'm MindEase. If you're stuck or overloaded, I'm here. Pick a mood above, or just tell me what's happening.\n→ How are you holding up right now?`);
+            addAiMessage(`Hey ${userName}. I'm AURA .AI. If you're stuck or overloaded, I'm here. Pick a mood above, or just tell me what's happening.\n→ How are you holding up right now?`);
         }
         chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages, isLoggedIn]);
@@ -174,7 +180,7 @@ const App = () => {
     };
 
     const addAiMessage = (text) => {
-        setMessages(prev => [...prev, { role: 'model', parts: [{ text }], sender: 'MindEase' }]);
+        setMessages(prev => [...prev, { role: 'model', parts: [{ text }], sender: 'AURA .AI' }]);
     };
 
     const addUserMessage = (text) => {
@@ -383,14 +389,18 @@ const App = () => {
             {/* Sidebar Navigation */}
             <aside className="sidebar">
                 <div className="sidebar-logo">
-                    <h1>MindEase</h1>
+                    <h1>AURA .AI</h1>
                     <p className="sidebar-slogan">Clarity for your mind, focus for your day.</p>
                 </div>
 
                 <nav className="nav-group">
-                    <button className={`nav-item ${!isWellnessBoxOpen && !isDashboardOpen ? 'active' : ''}`} onClick={() => { setIsWellnessBoxOpen(false); setIsDashboardOpen(false); }}>
+                    <button className={`nav-item ${!isWellnessBoxOpen && !isDashboardOpen && !isFeaturesOpen ? 'active' : ''}`} onClick={() => { setIsWellnessBoxOpen(false); setIsDashboardOpen(false); setIsFeaturesOpen(false); }}>
                         <svg className="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>
                         <span>Home</span>
+                    </button>
+                    <button className={`nav-item ${isFeaturesOpen ? 'active' : ''}`} onClick={() => { setIsFeaturesOpen(true); setIsDashboardOpen(false); setIsWellnessBoxOpen(false); setIsFaceScanOpen(false); }}>
+                        <svg className="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z" /><path d="M12 6a6 6 0 1 0 6 6 6 6 0 0 0-6-6zm0 10a4 4 0 1 1 4-4 4 4 0 0 1-4 4z" /></svg>
+                        <span>Intelligence Tool</span>
                     </button>
                     <button className={`nav-item ${isWellnessBoxOpen ? 'active' : ''}`} onClick={() => setIsWellnessBoxOpen(true)}>
                         <svg className="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
@@ -464,7 +474,7 @@ const App = () => {
 
                 <section className="agent-ready-section">
                     <div className="agent-ready-header">
-                        <h3 className="agent-ready-title">MindEase Agent is Ready</h3>
+                        <h3 className="agent-ready-title">AURA .AI Agent is Ready</h3>
                         <p className="agent-ready-subtitle">What would you like help with right now?</p>
                     </div>
 
@@ -486,7 +496,7 @@ const App = () => {
                 </section>
 
                 <footer className="main-footer">
-                    <p>MindEase &bull; Built for clarity and calm &bull; Professional support is advised for severe distress.</p>
+                    <p>AURA .AI &bull; Built for clarity and calm &bull; Professional support is advised for severe distress.</p>
                 </footer>
             </main>
 
@@ -500,7 +510,7 @@ const App = () => {
             {/* Integrated Chat Panel */}
             <aside className={`chat-panel ${isChatOpen ? 'open' : ''}`}>
                 <div className="chat-panel-header">
-                    <h3>MindEase Assistant</h3>
+                    <h3>AURA .AI Assistant</h3>
                     <button className="close-panel" onClick={() => setIsChatOpen(false)}>✕</button>
                 </div>
 
@@ -521,7 +531,7 @@ const App = () => {
                         <button
                             className="voice-trigger-btn"
                             onClick={toggleVoiceMode}
-                            title="Speak to MindEase"
+                            title="Speak to AURA .AI"
                             style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.2rem', marginRight: '0.5rem' }}
                         >
                             🎙️
@@ -554,6 +564,8 @@ const App = () => {
                 currentMoodState={currentMoodState}
             />
 
+            {isFeaturesOpen && <IntelligenceHub onClose={() => setIsFeaturesOpen(false)} />}
+
             {isWellnessBoxOpen && (
                 <WellnessBox
                     onClose={() => setIsWellnessBoxOpen(false)}
@@ -572,13 +584,17 @@ const App = () => {
                     realityChecks={realityChecks}
                 />
             )}
-            {/* AI Recovery Mode Overlay */}
             {isRecoveryActive && (
                 <RecoveryMode
                     onAction={handleRecoveryAction}
                     lastActionLabel={lastFailedAction?.type === 'retry' ? "Try Again" : "Let’s keep going"}
                 />
             )}
+
+
+
+
+
         </div>
     );
 };

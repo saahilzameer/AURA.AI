@@ -1,0 +1,264 @@
+.multimodal-container {
+    display: grid;
+    grid-template-columns: 350px 1fr 300px;
+    height: 100vh;
+    background: #050507;
+    color: #e0e0e0;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+}
+
+/* LEFT: Agent Status Panel */
+.agents-panel {
+    background: #0a0a0c;
+    border-right: 1px solid #222;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.panel-header h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.25rem;
+    color: #fff;
+    margin-bottom: 0.25rem;
+}
+
+.panel-header p {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+.agent-status-card {
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 1rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.agent-status-card.active {
+    border-color: #a855f7;
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.1);
+}
+
+.agent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.agent-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #444;
+}
+
+.status-dot.live {
+    background: #4ade80;
+    box-shadow: 0 0 8px #4ade80;
+}
+
+.agent-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: #aaa;
+}
+
+.metric-row {
+    display: flex;
+    justify-content: space-between;
+}
+
+.metric-val {
+    color: #fff;
+    font-weight: 500;
+}
+
+.inference-bar {
+    height: 4px;
+    background: #222;
+    margin-top: 0.5rem;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.inference-fill {
+    height: 100%;
+    background: #a855f7;
+    transition: width 0.2s;
+}
+
+/* CENTER: Main Stage (Camera + Output) */
+.main-stage-live {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem;
+    background: radial-gradient(circle at 50% 30%, #1a1a20 0%, #050507 70%);
+}
+
+.camera-container {
+    width: 100%;
+    max-width: 640px;
+    aspect-ratio: 16/9;
+    background: #000;
+    border-radius: 16px;
+    border: 2px solid #333;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+video.live-feed {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    /* Mirror effect */
+}
+
+.overlay-ui {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 1.5rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.final-emotion-badge {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    padding: 0.5rem 1rem;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.confidence-ring {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 3px solid #ccc;
+    border-top-color: #a855f7;
+}
+
+.waveform-canvas {
+    width: 100%;
+    height: 60px;
+    margin-top: 2rem;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 8px;
+}
+
+.controls-bar {
+    margin-top: 2rem;
+    display: flex;
+    gap: 1rem;
+}
+
+.ctrl-btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 30px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+}
+
+.ctrl-btn.primary {
+    background: #fff;
+    color: #000;
+}
+
+.ctrl-btn.primary:hover {
+    background: #ddd;
+    transform: scale(1.05);
+}
+
+.ctrl-btn.danger {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.ctrl-btn.secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+/* RIGHT: Reasoning & Explainability */
+.reasoning-panel {
+    background: #0a0a0c;
+    border-left: 1px solid #222;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.log-stream {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.log-entry {
+    background: #111;
+    border: 1px solid #222;
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 0.85rem;
+    border-left: 3px solid #333;
+}
+
+.log-entry.conflict {
+    border-left-color: #fbbf24;
+}
+
+.log-entry.final {
+    border-left-color: #a855f7;
+}
+
+.log-timestamp {
+    font-size: 0.7rem;
+    color: #666;
+    margin-bottom: 0.25rem;
+    display: block;
+}
+
+.log-text {
+    color: #ddd;
+    line-height: 1.4;
+}
+
+@media (max-width: 1100px) {
+    .multimodal-container {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow-y: auto;
+    }
+}

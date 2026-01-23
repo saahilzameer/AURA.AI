@@ -24,11 +24,11 @@ const Login = ({ onLogin }) => {
         <div className="login-overlay">
             <div className="login-card">
                 <div className="login-brand">
-                    <h1>MindEase</h1>
+                    <h1>AURA .AI</h1>
                 </div>
 
                 <div className="login-header">
-                    <h2>Welcome to MindEase</h2>
+                    <h2>Welcome to AURA .AI</h2>
                     <p>Let’s start gently. What should we call you?</p>
                 </div>
 

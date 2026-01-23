@@ -25,7 +25,7 @@ const saveKeyBtn = document.getElementById('save-key-btn');
 
 // --- AI Setup ---
 const SYSTEM_PROMPT = `
-You are MindEase, an Action-Bridge agent.
+You are AURA .AI, an Action-Bridge agent.
 Your ONLY goal is to bridge the gap between what the user is thinking/feeling and what they are able to do right now.
 
 PERSONA:
@@ -87,7 +87,7 @@ function init() {
     if (chatWidget.classList.contains('minimized')) openChat();
   });
 
-  addMessage('MindEase', "I'm MindEase. If you're stuck or overloaded, I'm here to help you move forward, one tiny step at a time. Pick a mood or just start venting.", 'ai');
+  addMessage('AURA .AI', "I'm AURA .AI. If you're stuck or overloaded, I'm here to help you move forward, one tiny step at a time. Pick a mood or just start venting.", 'ai');
 }
 
 // --- Chat Functions ---
@@ -129,7 +129,7 @@ async function processInput(text) {
   if (checkCrisis(text)) return;
 
   if (!state.apiKey) {
-    addMessage('MindEase', "Please enter your Gemini API Key in the footer to start the Action-Bridge.", 'ai');
+    addMessage('AURA .AI', "Please enter your Gemini API Key in the footer to start the Action-Bridge.", 'ai');
     return;
   }
 
@@ -143,17 +143,17 @@ async function processInput(text) {
 
     const result = await chat.sendMessage(text);
     const response = await result.response;
-    addMessage('MindEase', response.text(), 'ai');
+    addMessage('AURA .AI', response.text(), 'ai');
   } catch (error) {
     console.error(error);
-    addMessage('MindEase', "I lost the connection. Maybe verify your API key?", 'ai');
+    addMessage('AURA .AI', "I lost the connection. Maybe verify your API key?", 'ai');
   }
 }
 
 function checkCrisis(text) {
   const lowerText = text.toLowerCase();
   if (state.crisisKeywords.some(keyword => lowerText.includes(keyword))) {
-    addMessage('MindEase', "That sounds incredibly hard. I'm an AI, but I want you to know you don't have to carry this alone. Please reach out to [988] or a trusted human who can sit with you.", 'ai');
+    addMessage('AURA .AI', "That sounds incredibly hard. I'm an AI, but I want you to know you don't have to carry this alone. Please reach out to [988] or a trusted human who can sit with you.", 'ai');
     return true;
   }
   return false;
