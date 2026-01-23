@@ -60,3 +60,20 @@ coverage/
 # --- Optional Local Overrides ---
 user_overrides.json
 secrets.json
+# --- Release Artifacts ---
+dist-desktop/
+dist-mobile/
+release-assets/
+/android/app/build/
+/android/app/release/
+/android/app/debug/
+/ios/App/build/
+/ios/App/Pods/
+*.exe
+*.dmg
+*.apk
+*.aab
+*.msi
+*.pkg
+*.ipa
+*.asar
