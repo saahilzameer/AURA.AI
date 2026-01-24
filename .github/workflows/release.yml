@@ -1,0 +1,77 @@
+name: Build & Auto-Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    name: Build & Publish Release
+    runs-on: windows-latest
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Setup Java (Android Build)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build Production Web
+        run: npm run build
+
+      - name: Build Windows Executable
+        run: npm run build:win
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build Android APK
+        run: |
+          npm run cap:android
+          cd android
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../AURA.AI-v1.0.0-Android.apk
+        shell: bash
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            dist-desktop/*.exe
+            AURA.AI-v1.0.0-Android.apk
+            aura-ai-web-v1.0.0.zip
+          name: "AURA.AI v1.0.0 - Official Multi-Platform Release"
+          body: |
+            🚀 **AURA.AI: The Multimodal Emotional Intelligence Platform**
+
+            This version introduces the core Multimodal engine powered by SER-Net.
+
+            ### 🌟 Key Features
+            - **🎙️ SER-Net Vocal Intelligence**: Real-time acoustic analysis.
+            - **👁️ FaceScan Live**: Facial micro-expression tracking.
+            - **🧠 Multimodal Fusion**: Intelligent signal reconciliation.
+            - **🎨 Official Branding**: Complete platform visual identity.
+
+            ### 📦 Direct Downloads
+            - **Windows**: `AURA.AI.exe` (Installer)
+            - **Android**: `AURA.AI-v1.0.0-Android.apk`
+            - **Web**: `aura-ai-web-v1.0.0.zip` (Source bundle)
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
